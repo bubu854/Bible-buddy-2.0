@@ -42,7 +42,7 @@ function speakBuddy(text,withStudyPauses=false){
  const selectedVoice=store.get("buddy_voice","");
  const selected=voiceList.find(v=>v.voiceURI===selectedVoice);
  const matchesLanguage=v=>fo?/^(fo|da)(-|$)/i.test(v.lang):/^en(-|$)/i.test(v.lang);
- const preferred=(selected&&matchesLanguage(selected)?selected:null)||(fo?(voiceList.find(v=>/^fo(-|$)/i.test(v.lang))||voiceList.find(v=>/^da(-|$)/i.test(v.lang))):voiceList.find(v=>/^en(-|$)/i.test(v.lang)));
+ const languageVoices=voiceList.filter(matchesLanguage);const naturalVoice=languageVoices.find(v=>/premium|enhanced|natural/i.test(v.name))||languageVoices.find(v=>v.localService)||languageVoices[0];const preferred=(selected&&matchesLanguage(selected)?selected:null)||(naturalVoice)||(fo?voiceList.find(v=>/^da(-|$)/i.test(v.lang)):null);
  const character=$("#buddyCharacter"),status=$("#buddyVoiceStatus"),pauseButton=$("#buddyVoicePause");
  const parts=withStudyPauses?String(text).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean):[String(text)];
  let partIndex=0,stopped=false;
@@ -62,7 +62,7 @@ function speakBuddy(text,withStudyPauses=false){
    if(box){const span=[...box.querySelectorAll(".buddy-spoken-word")].find(el=>Number(el.dataset.start)<=activeStart&&Number(el.dataset.start)+el.textContent.length>activeStart);if(span)span.classList.add("is-speaking")}
   };
   utterance.lang=fo?"fo-FO":"en-US";if(preferred){utterance.voice=preferred;utterance.lang=preferred.lang}
-  utterance.rate=Number($("#buddySpeechSpeed")?.value||store.get("buddy_speech_speed",1.15));utterance.pitch=1.02;
+  utterance.rate=Number($("#buddySpeechSpeed")?.value||store.get("buddy_speech_speed",0.95));utterance.pitch=1;
   utterance.onend=()=>{
    if(stopped)return;
    if(partIndex>=parts.length){finish();return}
@@ -94,12 +94,13 @@ applyBuddyAvatar();
 $("#buddyVoiceToggle")?.addEventListener("click",()=>speakBuddy(buddyLastSpeech||$("#chatMessages .buddy-message:last-child")?.textContent||"Hi, I am Buddy!"));
 $("#buddyVoicePause")?.addEventListener("click",()=>{
  if(!("speechSynthesis"in window))return;
- const button=$("#buddyVoicePause");
- if(window.speechSynthesis.paused){window.speechSynthesis.resume();button.textContent="Ⅱ Pause";$("#buddyVoiceStatus").textContent=$("#languageSelect")?.value!=="English"?"Buddy heldur fram…":"Buddy is continuing…";}
- else if(window.speechSynthesis.speaking){window.speechSynthesis.pause();button.textContent="▶ Resume";$("#buddyVoiceStatus").textContent=$("#languageSelect")?.value!=="English"?"Buddy er í steðgi.":"Buddy is paused.";}
+ const synth=window.speechSynthesis,button=$("#buddyVoicePause"),status=$("#buddyVoiceStatus");
+ if(synth.paused){synth.resume();button.textContent="Ⅱ Pause";if(status)status.textContent=$("#languageSelect")?.value!=="English"?"Buddy heldur fram…":"Buddy is continuing…";}
+ else if(synth.speaking||synth.pending){synth.pause();button.textContent="▶ Resume";if(status)status.textContent=$("#languageSelect")?.value!=="English"?"Buddy er í steðgi.":"Buddy is paused.";
+ }else{toast("Buddy is not speaking yet. Start Speak to me first.");}
 });
 $("#buddySpeechSpeed")?.addEventListener("change",e=>{store.set("buddy_speech_speed",Number(e.target.value));toast($("#languageSelect")?.value!=="English"?"Lesiferð goymd":"Reading speed saved")});
-if($("#buddySpeechSpeed")){$("#buddySpeechSpeed").value=String(store.get("buddy_speech_speed",1.15));if($("#buddySpeechSpeed").value==="0.92"){$("#buddySpeechSpeed").value="1.15";store.set("buddy_speech_speed",1.15);}}
+if($("#buddySpeechSpeed")){const savedSpeed=String(store.get("buddy_speech_speed",0.95));const allowedSpeeds=[...$("#buddySpeechSpeed").options].map(option=>option.value);$("#buddySpeechSpeed").value=allowedSpeeds.includes(savedSpeed)?savedSpeed:"0.95";store.set("buddy_speech_speed",Number($("#buddySpeechSpeed").value));}
 $("#buddyVoiceStop")?.addEventListener("click",()=>{if("speechSynthesis"in window)window.speechSynthesis.cancel();buddyCurrentUtterance=null;$("#buddyCharacter")?.classList.remove("speaking");const pause=$("#buddyVoicePause");if(pause)pause.textContent="Ⅱ Pause";const status=$("#buddyVoiceStatus");if(status)status.textContent=$("#languageSelect")?.value!=="English"?"Røddin er steðgað.":"Voice stopped."});
 // Safety guard: keep Buddy's replies suitable for a general audience.
 function buddyReplyIsInappropriate(value){
