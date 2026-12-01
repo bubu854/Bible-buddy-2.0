@@ -20,6 +20,7 @@ const prompts={ "Explain John 3:16":"John 3:16 is a well-known summary of God's 
 let buddyLastSpeech="";
 let buddyCurrentUtterance=null;
 let buddyCurrentMessage=null;
+let buddySpeechStopper=null,buddySpeechTimer=null;
 function renderBuddyWords(container,text){
  container.replaceChildren();
  const fragment=document.createDocumentFragment();
@@ -35,6 +36,7 @@ function renderBuddyWords(container,text){
 function speakBuddy(text,withStudyPauses=false){
  if(!text)return;
  if(!("speechSynthesis" in window)){toast("Speech is not supported in this browser");return}
+ buddySpeechStopper?.();clearTimeout(buddySpeechTimer);
  window.speechSynthesis.cancel();
  try{window.speechSynthesis.resume()}catch(e){}
  const fo=$("#languageSelect")?.value==="Faroese (Føroyskt)";
@@ -45,18 +47,20 @@ function speakBuddy(text,withStudyPauses=false){
  const languageVoices=voiceList.filter(matchesLanguage);const naturalVoice=languageVoices.find(v=>/premium|enhanced|natural/i.test(v.name))||languageVoices.find(v=>v.localService)||languageVoices[0];const preferred=(selected&&matchesLanguage(selected)?selected:null)||(naturalVoice)||(fo?voiceList.find(v=>/^da(-|$)/i.test(v.lang)):null);
  const character=$("#buddyCharacter"),status=$("#buddyVoiceStatus"),pauseButton=$("#buddyVoicePause");
  const parts=withStudyPauses?String(text).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean):(String(text).match(/[^.!?]+[.!?]+(?:[””\u0022\u0027)]*)|[^.!?]+$/g)||[String(text)]).map(x=>x.trim()).filter(Boolean);
- let partIndex=0,stopped=false;
+ let partIndex=0,stopped=false,partOffset=0;
  buddyCurrentUtterance=null;
- const finish=()=>{character?.classList.remove("speaking");buddyCurrentUtterance=null;if(pauseButton)pauseButton.textContent="Ⅱ Pause";if(status)status.textContent=fo?"Trýst á knøttin fyri at hoyra Buddy aftur.":"Tap the button to hear Buddy again."};
+ buddySpeechStopper=()=>{stopped=true;clearTimeout(buddySpeechTimer)};
+ const finish=()=>{character?.classList.remove("speaking");buddyCurrentUtterance=null;buddySpeechStopper=null;clearTimeout(buddySpeechTimer);if(pauseButton)pauseButton.textContent="Ⅱ Pause";if(status)status.textContent=fo?"Trýst á knøttin fyri at hoyra Buddy aftur.":"Tap the button to hear Buddy again."};
  const speakPart=()=>{
   if(stopped||partIndex>=parts.length){finish();return}
   const part=parts[partIndex++];
+  const thisPartOffset=String(text).indexOf(part,partOffset);if(thisPartOffset>=0)partOffset=thisPartOffset+part.length;
   const utterance=new SpeechSynthesisUtterance(part);
   buddyCurrentUtterance=utterance;
   utterance.onstart=()=>{character?.classList.add("speaking");if(status)status.textContent=fo?"Buddy tosar nú…":"Buddy is speaking…"};
   utterance.onboundary=(event)=>{
    if(event.name!=="word")return;
-   const activeStart=Number(event.charIndex)||0;
+   const activeStart=thisPartOffset+ (Number(event.charIndex)||0);
    document.querySelectorAll(".buddy-spoken-word.is-speaking").forEach(el=>el.classList.remove("is-speaking"));
    const box=buddyCurrentMessage;
    if(box){const span=[...box.querySelectorAll(".buddy-spoken-word")].find(el=>Number(el.dataset.start)<=activeStart&&Number(el.dataset.start)+el.textContent.length>activeStart);if(span)span.classList.add("is-speaking")}
@@ -68,7 +72,7 @@ function speakBuddy(text,withStudyPauses=false){
    if(partIndex>=parts.length){finish();return}
    const next=parts[partIndex];
    const isVerse=/\b(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Isaiah|Jeremiah|Ezekiel|Daniel|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation)\s+\d{1,3}(?::\d{1,3})?/i.test(next);
-   setTimeout(speakPart,withStudyPauses?(isVerse?5000:2200):180);
+   buddySpeechTimer=setTimeout(speakPart,withStudyPauses?(isVerse?5000:2200):180);
   };
   utterance.onerror=()=>{stopped=true;finish();if(status)status.textContent=fo?"Røddin er ikki tøk á hesum telefonini.":"Voice is not available on this device."};
   window.speechSynthesis.speak(utterance);
@@ -101,7 +105,7 @@ $("#buddyVoicePause")?.addEventListener("click",()=>{
 });
 $("#buddySpeechSpeed")?.addEventListener("change",e=>{store.set("buddy_speech_speed",Number(e.target.value));toast($("#languageSelect")?.value!=="English"?"Lesiferð goymd":"Reading speed saved")});
 if($("#buddySpeechSpeed")){const savedSpeed=String(store.get("buddy_speech_speed",0.95));const allowedSpeeds=[...$("#buddySpeechSpeed").options].map(option=>option.value);$("#buddySpeechSpeed").value=allowedSpeeds.includes(savedSpeed)?savedSpeed:"0.95";store.set("buddy_speech_speed",Number($("#buddySpeechSpeed").value));}
-$("#buddyVoiceStop")?.addEventListener("click",()=>{if("speechSynthesis"in window)window.speechSynthesis.cancel();buddyCurrentUtterance=null;$("#buddyCharacter")?.classList.remove("speaking");const pause=$("#buddyVoicePause");if(pause)pause.textContent="Ⅱ Pause";const status=$("#buddyVoiceStatus");if(status)status.textContent=$("#languageSelect")?.value!=="English"?"Røddin er steðgað.":"Voice stopped."});
+$("#buddyVoiceStop")?.addEventListener("click",()=>{buddySpeechStopper?.();clearTimeout(buddySpeechTimer);if("speechSynthesis"in window)window.speechSynthesis.cancel();buddyCurrentUtterance=null;$("#buddyCharacter")?.classList.remove("speaking");const pause=$("#buddyVoicePause");if(pause)pause.textContent="Ⅱ Pause";const status=$("#buddyVoiceStatus");if(status)status.textContent=$("#languageSelect")?.value!=="English"?"Røddin er steðgað.":"Voice stopped."});
 // Safety guard: keep Buddy's replies suitable for a general audience.
 function buddyReplyIsInappropriate(value){
  const text=String(value||"").toLowerCase();
