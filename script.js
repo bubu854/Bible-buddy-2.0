@@ -134,6 +134,22 @@ document.querySelector("#chatMessages")?.addEventListener("click",event=>{
   speakBuddy(full.slice(start));
  }
 });
+async function fetchBuddyCompletion(payload){
+ const delays=[700,1600,3000];let lastError=null;
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
+  try{
+   const response=await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"omit",signal:controller.signal});
+   const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(e){throw new Error("INVALID_RESPONSE")}
+   if(response.ok)return data;
+   if(response.status!==429&&response.status!==408&&response.status<500)throw new Error("REQUEST_REJECTED");
+   lastError=new Error(response.status===429?"BUSY":"TEMPORARY");
+  }catch(error){lastError=error;if(error?.message==="REQUEST_REJECTED")throw error}
+  finally{clearTimeout(timeout)}
+  if(attempt<2)await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+ }
+ throw lastError||new Error("TEMPORARY");
+}
 let buddyBusy=false;
 async function sendBuddy(t,mode="chat"){
  t=String(t||"").trim();if(!t||buddyBusy)return;
@@ -152,11 +168,9 @@ async function sendBuddy(t,mode="chat"){
  : mode==="sermon" ? (fo?" Greina avskriftina gjølla, men greið og skipað.":" Analyze the transcript thoroughly but keep the breakdown clear and organized.")
  : (fo?" Halt vanlig svar stutt og greið, vanliga 2-5 setningar og í mesta lagi umleið 100 orð. Svara skjótt og beinleiðis. Kanna stavseting, føroyska málfrøði, bendingar og teknseting væl, áðrenn tú sendir svarið. Brúka natúrligt og rætt føroyskt; skriva ikki blandingsmál.":" Keep normal replies very concise and direct: usually 2-3 sentences and under 60 words. Prioritise a quick answer. Carefully proofread spelling, grammar, punctuation and capitalization before sending. Use natural, correct English; do not use typos, malformed words or awkward phrasing.") ;
  const history=[...box.querySelectorAll(".user-message,.buddy-message")].filter(el=>el!==typing).slice(-2).map(el=>({role:el.classList.contains("user-message")?"user":"assistant",content:el.textContent}));
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),60000);
+ let succeeded=false;
  try{
-  const response=await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"Meta-Llama-3_3-70B-Instruct",messages:[{role:"system",content:system+modeInstruction},...history],max_tokens:mode.startsWith("deep-study")?1500:mode==="sermon"?1200:120,temperature:0.2,stream:false}),credentials:"omit",signal:controller.signal});
-  const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(e){throw new Error("The AI service sent an unreadable response (HTTP "+response.status+").")}
-  if(!response.ok)throw new Error(data?.error?.message||data?.message||("AI service returned HTTP "+response.status));
+  const data=await fetchBuddyCompletion({model:"Meta-Llama-3_3-70B-Instruct",messages:[{role:"system",content:system+modeInstruction},...history],max_tokens:mode.startsWith("deep-study")?1500:mode==="sermon"?1200:180,temperature:0.25,stream:false});
   const message=data?.choices?.[0]?.message;
   let answer=message?.content;
   if(Array.isArray(answer))answer=answer.map(part=>typeof part==="string"?part:(part?.text||"")).join("");
@@ -175,18 +189,23 @@ async function sendBuddy(t,mode="chat"){
   }
   buddyLastSpeech=answer;
   buddyCurrentMessage=typing;
+  succeeded=true;
   // Automatically read every answer aloud; the Speak button remains available.
   speakBuddy(answer,mode.startsWith("deep-study")&&!!$("#deepStudyPauses")?.checked);
    if(mode==="deep-study-followup"&&deepStudyAnswers>=3){deepStudyActive=false;deepStudyAnswers=0;deepStudyPassage="";}
  }catch(error){
   console.error("Buddy AI connection:",error);
-  const detail=error?.name==="AbortError"?"The request timed out after 60 seconds.":error?.message||"Network request failed.";
+  typing.replaceChildren();
   typing.textContent=fo
-   ?"Buddy fekk ikki svar frá AI-tænastuni. "+detail+" Kanna internetið og royn aftur."
-   :"Buddy couldn't get a reply from the AI service. "+detail+" Check your internet connection and try again. If Safari reports a network/CORS error, the service must be connected through a server-side proxy.";
+   ?"Buddy er upptikin beint nú. Spurningurin er her enn — royn aftur um eina løtu."
+   :"Buddy is having a busy moment. Your question is still here — please try again in a moment.";
+  const retry=document.createElement("button");
+  retry.type="button";retry.className="secondary-btn";retry.textContent=fo?"Royn aftur":"Try again";
+  retry.addEventListener("click",()=>{user.remove();typing.remove();sendBuddy(t,mode)});
+  typing.append(document.createTextNode(" "),retry);
  }finally{
-  clearTimeout(timeout);buddyBusy=false;if(sendButton)sendButton.disabled=false;
-  $("#chatInput").value="";box.scrollTop=box.scrollHeight;
+  buddyBusy=false;if(sendButton)sendButton.disabled=false;
+  if(succeeded)$("#chatInput").value="";box.scrollTop=box.scrollHeight;
  }
 }
 
