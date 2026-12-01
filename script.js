@@ -139,17 +139,53 @@ document.querySelector("#chatMessages")?.addEventListener("click",event=>{
  }
 });
 async function fetchBuddyCompletion(payload){
- const delays=[700,1600,3000];let lastError=null;
+ // Retry only temporary failures. Permanent 4xx errors should fail immediately.
+ const delays=[900,1800];
+ let lastError=null;
  for(let attempt=0;attempt<3;attempt++){
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
+  const controller=new AbortController();
+  let timedOut=false;
+  const timeout=setTimeout(()=>{timedOut=true;controller.abort()},40000);
   try{
-   const response=await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"omit",signal:controller.signal});
-   const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(e){throw new Error("INVALID_RESPONSE")}
-   if(response.ok)return data;
-   if(response.status!==429&&response.status!==408&&response.status<500)throw new Error("REQUEST_REJECTED");
-   lastError=new Error(response.status===429?"BUSY":"TEMPORARY");
-  }catch(error){lastError=error;if(error?.message==="REQUEST_REJECTED")throw error}
-  finally{clearTimeout(timeout)}
+   const response=await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload),
+    credentials:"omit",
+    cache:"no-store",
+    signal:controller.signal
+   });
+   const raw=await response.text();
+   let data={};
+   try{data=raw?JSON.parse(raw):{}}
+   catch(parseError){throw new Error("INVALID_RESPONSE")}
+   if(response.ok){
+    if(!data||typeof data!=="object")throw new Error("INVALID_RESPONSE");
+    return data;
+   }
+   if(response.status===429){
+    lastError=new Error("BUSY");
+    const retryAfter=Number(response.headers.get("Retry-After"));
+    const waitMs=Number.isFinite(retryAfter)&&retryAfter>0
+     ?Math.min(4000,retryAfter*1000):delays[attempt]||0;
+    if(attempt<2){await new Promise(resolve=>setTimeout(resolve,waitMs));continue;}
+    throw lastError;
+   }
+   if(response.status===408||response.status>=500){
+    lastError=new Error("TEMPORARY");
+   }else{
+    // Keep provider details out of the interface and stop retrying bad requests.
+    console.warn("Buddy provider rejected request:",response.status,data?.error?.message||"");
+    throw new Error("REQUEST_REJECTED");
+   }
+  }catch(error){
+   if(error?.message==="REQUEST_REJECTED")throw error;
+   if(error?.message==="BUSY")lastError=error;
+   else if(error?.message==="INVALID_RESPONSE")lastError=error;
+   else lastError=new Error(timedOut||error?.name==="AbortError"?"TIMEOUT":"CONNECTION");
+  }finally{
+   clearTimeout(timeout);
+  }
   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
  }
  throw lastError||new Error("TEMPORARY");
@@ -200,9 +236,12 @@ async function sendBuddy(t,mode="chat"){
  }catch(error){
   console.error("Buddy AI connection:",error);
   typing.replaceChildren();
-  typing.textContent=fo
-   ?"Buddy er upptikin beint nú. Spurningurin er her enn — royn aftur um eina løtu."
-   :"Buddy is having a busy moment. Your question is still here — please try again in a moment.";
+  const failureMessage=error?.message==="BUSY"
+   ?(fo?"Tað eru nógvar fyrispurningar beint nú. Royn aftur um eina løtu.":"Buddy is receiving too many requests right now. Please try again shortly.")
+   :error?.message==="REQUEST_REJECTED"
+   ?(fo?"Fyrispurningurin kundi ikki sendast. Royn at umorða hann.":"That request could not be sent. Try rephrasing it.")
+   :(fo?"Sambandið við Buddy miseydnaðist. Spurningurin er goymdur her — royn aftur.":"Buddy could not connect. Your question is still here — please try again."); 
+  typing.textContent=failureMessage;
   const retry=document.createElement("button");
   retry.type="button";retry.className="secondary-btn";retry.textContent=fo?"Royn aftur":"Try again";
   retry.addEventListener("click",()=>{user.remove();typing.remove();sendBuddy(t,mode)});
