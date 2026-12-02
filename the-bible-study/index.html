@@ -37,6 +37,7 @@
 <button class="btn secondary" id="explainWord" style="margin-top:10px">Explain word</button><div id="wordOutput" class="result"></div>
 </div></div>
 <div class="status" id="readCount"></div>
+<div class="result" id="relatedReading" style="margin-top:18px"><strong>Related Bible reading</strong><p>Choose a chapter, then find connected passages.</p><button class="btn secondary" id="findRelated" type="button">Find related reading</button></div>
 </div><div class="card"><div class="eyebrow">A SIMPLE STUDY METHOD</div><h2>Take your time.</h2>
 <div class="question"><b>01 · OBSERVE</b><p>What is happening in this chapter? What stands out?</p></div>
 <div class="question"><b>02 · UNDERSTAND</b><p>What does it teach about God, people, or faith?</p></div>
@@ -110,6 +111,47 @@ const wordMeanings={
 "glory":"God's greatness, beauty, honour, and majesty."
 };
 function currentChapter(){return $('book').value+' '+$('chapter').value}
+
+const relatedPassages={
+"Genesis 1":[["John 1","Both passages begin with creation; John introduces Jesus as the Word."],["Colossians 1","Read about Christ’s role in creation."]],
+"Genesis 3":[["Romans 5","Paul connects Adam, sin, death, and the life Jesus brings."],["1 Corinthians 15","Read about Adam and the resurrection."]],
+"Genesis 12":[["Galatians 3","Paul explains how God’s promise to Abraham connects to faith in Christ."],["Hebrews 11","Read about Abraham’s faith."]],
+"Psalm 23":[["John 10","Jesus describes Himself as the Good Shepherd."],["Ezekiel 34","God promises to shepherd His people."]],
+"Isaiah 53":[["Mark 15","Read about Jesus’ suffering and death."],["1 Peter 2","Peter reflects on Jesus suffering for others."]],
+"Matthew 5":[["Luke 6","Compare Jesus’ teaching in the Sermon on the Plain."],["James 1","Read about putting God’s word into practice."]],
+"Matthew 6":[["Luke 11","Compare Jesus’ teaching about prayer."],["Philippians 4","Read about prayer, worry, and peace."]],
+"Luke 15":[["Matthew 18","Read Jesus’ teaching about the lost sheep."],["Ephesians 2","Reflect on grace and being brought to life with Christ."]],
+"John 1":[["Genesis 1","Both passages begin with creation language."],["Colossians 1","Read about Jesus’ identity and role in creation."]],
+"John 10":[["Psalm 23","The Lord is pictured as a shepherd."],["Ezekiel 34","God promises to care for and gather His people."]],
+"John 15":[["Galatians 5","Compare remaining in Jesus with the fruit of the Spirit."],["1 John 4","Read how God’s love shapes our love."]],
+"Acts 2":[["Joel 2","Peter refers to Joel’s prophecy about God’s Spirit."],["Acts 10","Read about the Holy Spirit given to Gentile believers."]],
+"Romans 8":[["John 14","Jesus teaches about the Holy Spirit."],["Galatians 5","Compare life led by the Spirit."]],
+"1 Corinthians 13":[["John 13","Jesus commands His followers to love one another."],["1 John 4","Read more about the source and practice of love."]],
+"Philippians 4":[["Matthew 6","Compare Jesus’ teaching about worry and trusting God."],["1 Peter 5","Read about giving your worries to God."]],
+"Hebrews 11":[["Genesis 12","Read the story of Abraham’s faith."],["Romans 4","Paul explains Abraham’s faith."],["James 2","Explore how faith is shown through actions."]],
+"Revelation 21":[["Isaiah 65","Read the promise of a renewed creation."],["2 Peter 3","Read about God’s promise of a new creation."]]
+};
+const relatedByBook={
+"Genesis":[["Romans 4","Romans looks back at Abraham and God’s promise."],["Hebrews 11","Hebrews remembers people of faith from Genesis."]],
+"Exodus":[["Deuteronomy 5","Moses retells God’s covenant with Israel."],["Hebrews 3","Read about Moses and Israel’s wilderness journey."]],
+"Psalms":[["Matthew 5","Jesus teaches about life in God’s kingdom."],["Ephesians 5","Explore worship and faithful living."]],
+"Proverbs":[["James 3","Both books give wisdom about speech and choices."],["Matthew 7","Jesus teaches about a wise foundation for life."]],
+"Isaiah":[["Luke 4","Jesus reads and speaks about Isaiah’s prophecy."],["Romans 10","Paul quotes Isaiah while explaining faith."]],
+"Matthew":[["Mark 1","Read another Gospel account of Jesus."],["Luke 1","Compare another account of Jesus’ life."]],
+"Mark":[["Matthew 1","Compare another Gospel account."],["John 1","Explore John’s introduction to Jesus."]],
+"Luke":[["Matthew 1","Compare another Gospel account."],["Acts 1","Luke’s second book continues the story after Jesus’ resurrection."]],
+"John":[["1 John 1","Explore themes of light, truth, and life in Jesus."],["Colossians 1","Read about Jesus’ identity and greatness."]],
+"Acts":[["Luke 24","Read about the events leading to Jesus’ ascension."],["Galatians 2","Paul describes part of his story and ministry."]],
+"Romans":[["Galatians 3","Compare Paul’s teaching about faith and God’s promise."],["Ephesians 2","Read about salvation by grace."]],
+"Ephesians":[["Colossians 1","Compare themes about Jesus and His church."],["Romans 12","Read about transformed Christian living."]],
+"Philippians":[["Colossians 3","Read about setting your mind on Christ."],["1 Thessalonians 5","Explore encouragement and prayer."]]
+};
+$('findRelated').addEventListener('click',()=>{
+ const key=currentChapter();
+ const items=relatedPassages[key]||relatedByBook[$('book').value]||[["John 1","Read John’s introduction to Jesus."],["Romans 8","Explore life in Christ and the Holy Spirit."]];
+ $('relatedReading').innerHTML='<strong>Reading connected to '+safe(key)+'</strong>'+items.map(([ref,why])=>'<div class="result"><strong>'+safe(ref)+'</strong><p>'+safe(why)+'</p></div>').join('')+'<p class="muted" style="font-size:12px">These are suggested connections, not a complete list. Read each passage in context.</p>';
+});
+
 function readChapters(){try{return JSON.parse(localStorage.getItem('tbs-read-chapters')||'[]')}catch(e){return[]}}
 function updateReadCount(){let a=readChapters();$('readCount').textContent=a.length+' chapter'+(a.length===1?'':'s')+' marked as read on this device.'}
 $('makeSummary').addEventListener('click',()=>{let txt=$('passageText').value.trim();if(!txt){$('summaryOutput').textContent='Paste the chapter text or write a few notes first. Then use these headings to create your summary.';return}
