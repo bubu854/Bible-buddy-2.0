@@ -157,12 +157,18 @@ function findTopic(){
  Object.keys(topics).forEach(k=>{if(q===k||q.includes(k)||k.includes(q))found.add(k)});
  Object.entries(topicAliases).forEach(([phrase,keys])=>{if(q.includes(phrase))keys.forEach(k=>found.add(k))});
  if(!found.size){$('results').innerHTML='<p>I could not match that wording yet. Try describing it with a Bible topic such as fear, loneliness, forgiveness, purpose, friendship, sadness, courage, anxiety, love, or faith.</p><p class="muted">You can write a short question or describe what you are going through. The finder matches your words to related Bible topics; it is a topic guide, not an AI that understands every sentence.</p>';return}
- let matches=[];
- [...found].forEach(k=>(topics[k]||[]).forEach(([b,chs])=>chs.forEach(ch=>matches.push({book:b,chapter:ch,topic:k}))));
- if($('filterBook').value!=='all')matches=matches.filter(x=>x.book===$('filterBook').value);
- const unique=[...new Map(matches.map(x=>[x.book+' '+x.chapter,x])).values()];
+  const ranked=new Map();
+ [...found].forEach(k=>(topics[k]||[]).forEach(([b,chs])=>chs.forEach(ch=>{
+  const id=b+' '+ch;
+  if(ranked.has(id)){const item=ranked.get(id);item.score++;item.topics.push(k)}
+  else ranked.set(id,{book:b,chapter:ch,topic:k,topics:[k],score:1});
+ })));
+ let unique=[...ranked.values()];
+ if($('filterBook').value!=='all')unique=unique.filter(x=>x.book===$('filterBook').value);
+ unique.sort((a,b)=>b.score-a.score);
  if(!unique.length){$('results').textContent='No suggested chapters for that topic in this book. Choose All Bible books or another book.';return}
- $('results').innerHTML='<div class="eyebrow">BIBLE READING SUGGESTIONS</div><p class="muted">Matches for: '+safe(q)+'</p>'+unique.slice(0,35).map(x=>'<div class="result"><strong>'+safe(x.book)+' '+x.chapter+'</strong><p>'+safe(explainChapter(x.book,x.chapter,x.topic))+'</p><small class="muted">Topic: '+safe(x.topic)+'</small></div>').join('')+'<p class="muted" style="font-size:12px;margin-top:14px">These are suggested places to start, not a complete list. Read the whole chapter in context.</p>';
+ const best=unique[0];
+ $('results').innerHTML='<div class="eyebrow">YOUR #1 BIBLE READING MATCH</div><p class="muted">Best starting point for: '+safe(q)+'</p><div class="result"><strong>'+safe(best.book)+' '+best.chapter+'</strong><p>'+safe(explainChapter(best.book,best.chapter,best.topic))+'</p><small class="muted">Related to: '+safe(best.topics.join(', '))+'</small></div><p class="muted" style="font-size:12px;margin-top:14px">This is the strongest match from the topics recognised in your search. Read the whole chapter in context.</p>';
 }
 $('find').addEventListener('click',findTopic);$('topic').addEventListener('keydown',e=>{if(e.key==='Enter')findTopic()});$('topics').addEventListener('click',e=>{let b=e.target.closest('[data-topic]');if(!b)return;$('topic').value=b.dataset.topic;findTopic()});$('clear').addEventListener('click',()=>{$('topic').value='';$('filterBook').value='all';$('results').textContent='Choose a topic to see suggested books and chapters.'});
 function notes(){try{return JSON.parse(localStorage.getItem('the-bible-study-notes')||'[]')}catch(e){return[]}}
