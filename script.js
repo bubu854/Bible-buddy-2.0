@@ -283,7 +283,22 @@ $("#deleteBuddyChats")?.addEventListener("click",()=>{
 renderBuddySavedChats();
 
 let deepStudyActive=false,deepStudyAnswers=0,deepStudyPassage="";
- $("#chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("#chatInput").value;if(!text.trim())return;const mode=deepStudyActive?"deep-study-followup":"chat";if(deepStudyActive)deepStudyAnswers++;sendBuddy(text,mode)});
+ // Robust delegated submit handler: works even if the Buddy panel is re-rendered.
+document.addEventListener("submit",function(e){
+ if(!e.target||e.target.id!=="chatForm")return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ const input=$("#chatInput");
+ const question=input?.value?.trim()||"";
+ if(!question){toast("Type a question for Buddy first.");input?.focus();return;}
+ if(buddyBusy){toast("Buddy is still working on your last question.");return;}
+ const mode=deepStudyActive?"deep-study-followup":"chat";
+ if(deepStudyActive)deepStudyAnswers++;
+ sendBuddy(question,mode).catch(error=>{
+  console.error("Buddy send handler:",error);
+  toast("Buddy could not start. Please reload the app and try again.");
+ });
+},true);
  $$(".prompt-chip:not([data-study-topic])").forEach(b=>b.onclick=()=>{deepStudyActive=false;deepStudyAnswers=0;sendBuddy(b.dataset.buddyPrompt||b.textContent)});
  $$(".buddy-tool-button").forEach(b=>b.addEventListener("click",()=>sendBuddy(b.dataset.buddyPrompt||b.textContent)));
 const quiz=[["Who built the ark?",["Noah","Moses","David"],0],["Who defeated Goliath?",["Saul","David","Solomon"],1],["Where was Jesus born?",["Nazareth","Jerusalem","Bethlehem"],2],["Who was swallowed by a great fish?",["Jonah","Peter","Paul"],0],["What is the first book of the Bible?",["Exodus","Genesis","Psalms"],1]];let qi=0,answered=false,score=0;
