@@ -43,8 +43,8 @@
 <div class="question"><b>05 · PRAY</b><p>Turn what you learned into an honest prayer.</p></div>
 </div></div></section>
 <section class="view" id="finder"><div class="layout">
-<div class="card"><div class="eyebrow">SCRIPTURE FINDER</div><h2>Where can I read about it?</h2><p class="muted">Search a topic to find Bible books and chapters to explore. This feature shows chapter references only — never individual verses.</p>
-<label for="topic">WHAT DO YOU WANT TO LEARN ABOUT?</label><input class="field" id="topic" type="search" placeholder="e.g. forgiveness, fear, courage…" autocomplete="off">
+<div class="card"><div class="eyebrow">SCRIPTURE FINDER</div><h2>Where can I read about it?</h2><p class="muted">Write a topic, question, feeling, or situation in your own words. The finder matches it to related Bible topics and gives you chapters to read with a short explanation of each one.</p>
+<label for="topic">WRITE WHAT YOU WANT TO FIND IN THE BIBLE</label><input class="field" id="topic" type="search" placeholder="e.g. I feel lonely, how do I forgive, who is Jesus…" autocomplete="off">
 <div class="topic-grid" id="topics"><button class="topic" data-topic="forgiveness">Forgiveness</button><button class="topic" data-topic="fear">Fear & anxiety</button><button class="topic" data-topic="faith">Faith</button><button class="topic" data-topic="love">Love</button><button class="topic" data-topic="prayer">Prayer</button><button class="topic" data-topic="wisdom">Wisdom</button><button class="topic" data-topic="hope">Hope</button><button class="topic" data-topic="identity">Identity</button><button class="topic" data-topic="temptation">Temptation</button><button class="topic" data-topic="gratitude">Gratitude</button><button class="topic" data-topic="friendship">Friendship</button><button class="topic" data-topic="jesus">Jesus</button></div>
 <label for="filterBook">OPTIONAL · FILTER BY BOOK</label><select class="field" id="filterBook"><option value="all">All Bible books</option></select>
 <div class="actions"><button class="btn" id="find">Find books and chapters</button><button class="btn ghost" id="clear">Clear</button></div></div>
@@ -84,7 +84,86 @@ let loadedChapter={key:'',verses:[]};
 async function buildStudy(){let book=$('book').value,ch=$('chapter').value,key=book+' '+ch;$('questions').textContent='Loading chapter…';$('chapterReading').textContent='Loading…';try{let verses=await loadChapterText(book,ch);loadedChapter={key,verses};$('chapterReading').innerHTML='<strong>'+safe(key)+' · KJV</strong>'+verses.map(v=>'<p><b>'+v.verse+'</b> '+safe(v.text)+'</p>').join('');let middle=verses[Math.floor(verses.length/2)]||verses[0];let qs=[['What happens?','Describe the main events and people in this chapter.'],['Main message','What is the main message of '+key+'? Sum it up in one or two sentences.'],['Look closer','In verse '+verses[0].verse+', what detail catches your attention?'],['Understand','What does verse '+middle.verse+' teach about God or people?'],['Think deeper','Why do you think this chapter is included in the Bible?'],['Connect','What other Bible story does this remind you of?'],['Apply','What is one thing you can put into practice?']];$('questions').innerHTML='<h3>Questions about '+safe(key)+'</h3><p class="muted">Use the chapter above to answer. There are no rushed answers.</p>'+qs.map((q,i)=>'<div class="question"><b>'+q[0]+'</b><p>'+q[1]+'</p><textarea class="field chapter-answer" rows="2" placeholder="Your answer…"></textarea></div>').join('')+'<button class="btn secondary" id="saveChapterAnswers">Save answers to My notes</button><div id="answerSaved" class="status"></div>';$('saveChapterAnswers').addEventListener('click',()=>{let body=[...document.querySelectorAll('.chapter-answer')].map((x,i)=>qs[i][0]+': '+x.value.trim()).filter(x=>!x.endsWith(': ')).join('\n\n');if(!body){$('answerSaved').textContent='Write an answer first.';return}let arr=notes();arr.push({title:key+' · Chapter questions',body});localStorage.setItem('the-bible-study-notes',JSON.stringify(arr));renderNotes();$('answerSaved').textContent='Saved in My notes ✓'})}catch(e){$('questions').textContent='Could not load the chapter. Check your connection and try again.';$('chapterReading').textContent='Chapter unavailable right now.'}}
 $('buildStudy').addEventListener('click',buildStudy);
 $('deepQuestion').addEventListener('click',()=>{let q=deep[Math.floor(Math.random()*deep.length)];$('questions').innerHTML='<div class="eyebrow">A DEEP QUESTION</div><div class="question"><p>'+q+'</p></div><p class="muted">Read a chapter, then take your time thinking about this question.</p>'});
-function findTopic(){let q=$('topic').value.trim().toLowerCase();if(!q){$('results').textContent='Type a topic or choose one of the suggestions.';return}let key=Object.keys(topics).find(k=>k===q)||Object.keys(topics).find(k=>q.includes(k)||k.includes(q));if(!key){$('results').textContent='Try forgiveness, fear, faith, love, prayer, wisdom, hope, identity, temptation, gratitude, friendship, or Jesus.';return}let arr=topics[key].filter(([b])=>$('filterBook').value==='all'||$('filterBook').value===b);if(!arr.length){$('results').textContent='No suggestions for that topic in this book. Choose All Bible books or another topic.';return}$('results').innerHTML='<div class="eyebrow">TOPIC · '+key.toUpperCase()+'</div>'+arr.map(([b,ch])=>'<div class="result"><strong>'+b+'</strong><p>Chapters '+ch.join(', ')+'</p></div>').join('')+'<p class="muted" style="font-size:12px;margin-top:14px">These are suggested places to start, not a complete list. Read each chapter in context.</p>'}
+const topicAliases={"anxious":["anxiety","fear","hope"],"worry":["anxiety","fear"],"worried":["anxiety","fear"],"panic":["anxiety","fear"],"scared":["fear","hope"],"afraid":["fear","hope"],"lonely":["loneliness","friendship","hope"],"alone":["loneliness","friendship"],"sad":["sadness","hope"],"depressed":["sadness","hope"],"grief":["sadness","hope"],"angry":["anger","forgiveness"],"mad":["anger"],"jealous":["jealousy","love"],"envy":["jealousy"],"purpose":["purpose","identity"],"calling":["purpose","identity"],"future":["hope","purpose"],"patience":["patience","wisdom"],"waiting":["patience","hope"],"courage":["courage","fear"],"brave":["courage","fear"],"confidence":["identity","courage"],"doubt":["doubt","faith"],"questions":["doubt","faith"],"money":["money","wisdom"],"wealth":["money","wisdom"],"family":["family","love"],"parents":["family"],"children":["family"],"marriage":["family","love"],"healing":["healing","hope"],"sick":["healing","hope"],"illness":["healing","hope"],"suffering":["suffering","hope"],"pain":["suffering","hope"],"obedience":["obedience","faith"],"pride":["pride","wisdom"],"humility":["pride","wisdom"],"leadership":["leadership","wisdom"],"heaven":["heaven","hope"],"holy spirit":["holy spirit","jesus"],"spirit":["holy spirit"],"relationship":["friendship","love"],"friends":["friendship"],"tempted":["temptation"],"forgive":["forgiveness"],"forgiven":["forgiveness"],"thankful":["gratitude"],"thanksgiving":["gratitude"],"who is jesus":["jesus"],"god":["identity","jesus"]};
+const extraTopics={
+loneliness:[["Psalms",[25,27,68]],["1 Kings",[19]],["John",[14,15]],["Hebrews",[13]]],
+sadness:[["Psalms",[34,42]],["Lamentations",[3]],["John",[11]],["2 Corinthians",[1]]],
+anger:[["Proverbs",[15,16]],["Matthew",[5]],["Ephesians",[4]],["James",[1]]],
+courage:[["Joshua",[1]],["Psalms",[27]],["Daniel",[3]],["Acts",[4]]],
+patience:[["Psalms",[37]],["Romans",[5,12]],["Galatians",[5]],["James",[5]]],
+purpose:[["Jeremiah",[1,29]],["Ephesians",[2]],["Romans",[12]],["Philippians",[1]]],
+jealousy:[["Genesis",[4,37]],["1 Samuel",[18]],["James",[3]]],
+money:[["Proverbs",[3,11]],["Matthew",[6,19]],["Luke",[12,16]],["1 Timothy",[6]]],
+family:[["Genesis",[2]],["Ruth",[1]],["Ephesians",[5,6]],["Colossians",[3]]],
+healing:[["Psalms",[103]],["Isaiah",[53]],["Mark",[5]],["James",[5]]],
+doubt:[["Mark",[9]],["John",[20]],["Matthew",[14]],["James",[1]]],
+obedience:[["Deuteronomy",[6]],["1 Samuel",[15]],["John",[14]],["James",[1]]],
+pride:[["Proverbs",[16]],["Daniel",[4]],["Luke",[18]],["James",[4]]],
+leadership:[["Exodus",[18]],["Joshua",[1]],["Mark",[10]],["1 Timothy",[3]]],
+suffering:[["Job",[1,2]],["Psalms",[22]],["Romans",[8]],["1 Peter",[1,4]]],
+heaven:[["John",[14]],["1 Corinthians",[15]],["Revelation",[21,22]]],
+"holy spirit":[["John",[14,16]],["Acts",[2]],["Romans",[8]],["Galatians",[5]]]
+};
+Object.assign(topics,extraTopics);
+const chapterExplanations={
+"Genesis 1":"God creates the heavens and the earth. Notice the order of creation, God's power, and the repeated statement that creation is good.",
+"Genesis 3":"Adam and Eve disobey God. The chapter explores temptation, sin, shame, consequences, and God's care even after their failure.",
+"Genesis 15":"God makes a covenant promise to Abram. The chapter highlights Abram's trust and God's commitment to His promise.",
+"Genesis 45":"Joseph reveals his identity to his brothers and chooses forgiveness. See how he recognises God's hand even through painful events.",
+"Genesis 50":"Joseph comforts his brothers and reflects on how God brought good from what people intended for harm.",
+"Exodus 3":"God speaks to Moses from the burning bush, reveals His name, and calls Moses to lead Israel out of slavery.",
+"Psalm 23":"A picture of God as a shepherd who guides, provides for, and stays with His people through danger.",
+"Psalm 27":"David expresses confidence in God when surrounded by fear and enemies, while also honestly asking God for help.",
+"Psalm 46":"A song of trust that describes God as refuge and strength even when the world feels unstable.",
+"Psalm 91":"A poem about finding safety in God. Read it as a call to trust, not a promise that believers never face hardship.",
+"Psalm 139":"David reflects on God's complete knowledge, presence, and care, and asks God to guide his heart.",
+"Psalm 100":"A joyful invitation to worship God with gratitude because He is good and faithful.",
+"Proverbs 3":"Wisdom teaches trust in the Lord, humility, and practical goodness toward others.",
+"Isaiah 40":"God comforts His weary people and is described as the everlasting Creator who gives strength to the weak.",
+"Isaiah 41":"God tells His people not to fear because He is with them and will help them.",
+"Isaiah 53":"The servant suffers on behalf of others. Christians understand this passage as pointing to Jesus' suffering.",
+"Matthew 5":"The Sermon on the Mount begins. Jesus describes kingdom character in the Beatitudes and teaches about being salt and light.",
+"Matthew 6":"Jesus teaches about giving, prayer, fasting, treasure, and trusting God instead of being ruled by worry.",
+"Matthew 7":"Jesus teaches about judging fairly, asking God, treating others well, and building life on His words.",
+"Matthew 8":"Jesus heals and shows authority over sickness, nature, and spiritual powers; people respond with faith and fear.",
+"Matthew 18":"Jesus teaches humility, care for the vulnerable, seeking those who wander, and forgiving others.",
+"Matthew 28":"Jesus rises from the dead and sends His followers to make disciples of all nations.",
+"Mark 4":"Jesus teaches through parables about the kingdom and calms a storm, challenging the disciples to trust Him.",
+"Mark 5":"Jesus frees and heals people, showing compassion and authority over evil, sickness, and death.",
+"Luke 15":"Three stories show God's joy when the lost are found: the lost sheep, lost coin, and lost son.",
+"Luke 11":"Jesus teaches His disciples how to pray and encourages persistence and trust in the Father.",
+"John 1":"John introduces Jesus as the eternal Word who was with God and is God, and tells how the Word became flesh.",
+"John 3":"Jesus speaks with Nicodemus about being born again and God's love for the world.",
+"John 10":"Jesus describes Himself as the Good Shepherd who knows His sheep and lays down His life for them.",
+"John 14":"Jesus comforts His disciples, speaks about the way to the Father, and promises the Holy Spirit.",
+"John 15":"Jesus uses the vine and branches to teach that His followers must remain in Him and love one another.",
+"John 20":"The empty tomb and appearances of the risen Jesus lead Thomas from doubt to faith.",
+"Acts 2":"The Holy Spirit comes at Pentecost. Peter explains what happened, and many people respond to the message about Jesus.",
+"Romans 8":"Paul describes life in the Spirit, adoption as God's children, hope amid suffering, and God's inseparable love.",
+"Romans 12":"A practical call to offer your life to God and live with humility, sincere love, and peace.",
+"1 Corinthians 13":"Paul explains that spiritual gifts mean little without love and describes what genuine love looks like.",
+"Galatians 5":"Paul contrasts life controlled by selfish desires with the fruit the Holy Spirit grows in believers.",
+"Ephesians 2":"Paul explains salvation by grace through faith and how Jesus brings people together as one family.",
+"Philippians 4":"Paul encourages joy, prayer instead of anxiety, thinking about what is good, and contentment in every situation.",
+"Hebrews 11":"Examples of people who trusted God's promises, even when they could not yet see the outcome.",
+"James 1":"James teaches believers to face trials with perseverance, ask God for wisdom, and put His word into practice.",
+"Revelation 21":"John sees the new heaven and new earth, where God lives with His people and wipes away every tear."
+};
+function explainChapter(book,chapter,topic){return chapterExplanations[book+' '+chapter]||'This chapter is suggested for '+topic+'. Read it to see the people, events, and teaching in context, and notice what it shows about God and how to live.'}
+function findTopic(){
+ const q=$('topic').value.trim().toLowerCase();
+ if(!q){$('results').textContent='Write a topic, question, feeling, or situation to search the Bible.';return}
+ const found=new Set();
+ Object.keys(topics).forEach(k=>{if(q===k||q.includes(k)||k.includes(q))found.add(k)});
+ Object.entries(topicAliases).forEach(([phrase,keys])=>{if(q.includes(phrase))keys.forEach(k=>found.add(k))});
+ if(!found.size){$('results').innerHTML='<p>I could not match that wording yet. Try describing it with a Bible topic such as fear, loneliness, forgiveness, purpose, friendship, sadness, courage, anxiety, love, or faith.</p><p class="muted">You can write a short question or describe what you are going through. The finder matches your words to related Bible topics; it is a topic guide, not an AI that understands every sentence.</p>';return}
+ let matches=[];
+ [...found].forEach(k=>(topics[k]||[]).forEach(([b,chs])=>chs.forEach(ch=>matches.push({book:b,chapter:ch,topic:k}))));
+ if($('filterBook').value!=='all')matches=matches.filter(x=>x.book===$('filterBook').value);
+ const unique=[...new Map(matches.map(x=>[x.book+' '+x.chapter,x])).values()];
+ if(!unique.length){$('results').textContent='No suggested chapters for that topic in this book. Choose All Bible books or another book.';return}
+ $('results').innerHTML='<div class="eyebrow">BIBLE READING SUGGESTIONS</div><p class="muted">Matches for: '+safe(q)+'</p>'+unique.slice(0,35).map(x=>'<div class="result"><strong>'+safe(x.book)+' '+x.chapter+'</strong><p>'+safe(explainChapter(x.book,x.chapter,x.topic))+'</p><small class="muted">Topic: '+safe(x.topic)+'</small></div>').join('')+'<p class="muted" style="font-size:12px;margin-top:14px">These are suggested places to start, not a complete list. Read the whole chapter in context.</p>';
+}
 $('find').addEventListener('click',findTopic);$('topic').addEventListener('keydown',e=>{if(e.key==='Enter')findTopic()});$('topics').addEventListener('click',e=>{let b=e.target.closest('[data-topic]');if(!b)return;$('topic').value=b.dataset.topic;findTopic()});$('clear').addEventListener('click',()=>{$('topic').value='';$('filterBook').value='all';$('results').textContent='Choose a topic to see suggested books and chapters.'});
 function notes(){try{return JSON.parse(localStorage.getItem('the-bible-study-notes')||'[]')}catch(e){return[]}}
 function safe(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
