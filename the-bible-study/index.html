@@ -20,7 +20,24 @@
 <label for="book">BIBLE BOOK</label><select class="field" id="book"></select><label for="chapter">CHAPTER</label><select class="field" id="chapter"></select>
 <div class="actions"><button class="btn" id="buildStudy">Start chapter study</button><button class="btn secondary" id="deepQuestion">Random deep question</button></div>
 <div id="questions" style="margin-top:18px"><div class="empty">Choose a book and chapter to begin.</div></div></div>
-<div class="card"><div class="eyebrow">A SIMPLE STUDY METHOD</div><h2>Take your time.</h2>
+<div class="card" style="margin-top:14px" id="studyTools">
+<div class="eyebrow">YOUR STUDY TOOLKIT</div><h2>Go deeper</h2>
+<div class="layout">
+<div>
+<label for="passageText">CHAPTER TEXT OR YOUR READING NOTES</label>
+<textarea class="field" id="passageText" placeholder="Paste the chapter text or write a few notes about what happened…"></textarea>
+<div class="actions"><button class="btn" id="makeSummary">Build chapter summary</button><button class="btn secondary" id="markRead">Mark chapter as read ✓</button></div>
+<div class="status" id="readStatus"></div><div id="summaryOutput" class="result"></div>
+</div>
+<div>
+<label for="verseRef">VERSE REFERENCE</label><input class="field" id="verseRef" placeholder="e.g. John 3:16">
+<label for="verseText">VERSE TEXT</label><textarea class="field" id="verseText" placeholder="Paste the verse here…"></textarea>
+<button class="btn" id="explainVerse" style="margin-top:10px">Help me understand this verse</button><div id="verseOutput" class="result"></div>
+<label for="hardWord">A DIFFICULT BIBLE WORD</label><input class="field" id="hardWord" placeholder="e.g. righteousness">
+<button class="btn secondary" id="explainWord" style="margin-top:10px">Explain word</button><div id="wordOutput" class="result"></div>
+</div></div>
+<div class="status" id="readCount"></div>
+</div><div class="card"><div class="eyebrow">A SIMPLE STUDY METHOD</div><h2>Take your time.</h2>
 <div class="question"><b>01 · OBSERVE</b><p>What is happening in this chapter? What stands out?</p></div>
 <div class="question"><b>02 · UNDERSTAND</b><p>What does it teach about God, people, or faith?</p></div>
 <div class="question"><b>03 · CONNECT</b><p>How does it connect to the rest of the Bible?</p></div>
@@ -74,5 +91,34 @@ function safe(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function renderNotes(){let a=notes();$('savedNotes').innerHTML=a.length?a.map((n,i)=>'<div class="note"><strong>'+safe(n.title||'Untitled note')+'</strong><p>'+safe(n.body)+'</p><button class="btn ghost" data-remove="'+i+'">Delete</button></div>').join(''):'<div class="empty">Your saved notes will appear here.</div>'}
 $('saveNote').addEventListener('click',()=>{let body=$('noteBody').value.trim();if(!body){$('noteStatus').textContent='Write something before saving.';return}let a=notes();a.unshift({title:$('noteTitle').value.trim(),body});localStorage.setItem('the-bible-study-notes',JSON.stringify(a));$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent='Saved on this device.';renderNotes()});
 $('savedNotes').addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(!b)return;let a=notes();a.splice(Number(b.dataset.remove),1);localStorage.setItem('the-bible-study-notes',JSON.stringify(a));renderNotes()});renderNotes();
+
+const wordMeanings={
+"righteousness":"Living in a way that is right before God; the Bible also uses this word for the right standing God gives.",
+"grace":"God's undeserved kindness and love, given freely.",
+"mercy":"Compassion shown to someone, especially when they are in need or have done wrong.",
+"covenant":"A serious promise or agreement. In the Bible, God makes covenants with His people.",
+"repentance":"Turning away from sin and turning back to God, with a changed heart and direction.",
+"faith":"Trusting God and relying on Him, even when you cannot see the whole picture.",
+"sanctification":"The process of becoming more like Jesus as God changes your life.",
+"redemption":"Being rescued or set free; the Bible often uses it to describe God's rescue from sin.",
+"justification":"Being declared right with God through faith in Jesus.",
+"disciple":"Someone who follows Jesus, learns from Him, and seeks to live His way.",
+"parable":"A short story Jesus used to teach a spiritual truth.",
+"gospel":"Good news; especially the good news about Jesus, His death and resurrection.",
+"holiness":"Being set apart for God; pure and devoted to Him.",
+"wisdom":"The ability to live well and make choices in line with God's truth.",
+"glory":"God's greatness, beauty, honour, and majesty."
+};
+function currentChapter(){return $('book').value+' '+$('chapter').value}
+function readChapters(){try{return JSON.parse(localStorage.getItem('tbs-read-chapters')||'[]')}catch(e){return[]}}
+function updateReadCount(){let a=readChapters();$('readCount').textContent=a.length+' chapter'+(a.length===1?'':'s')+' marked as read on this device.'}
+$('makeSummary').addEventListener('click',()=>{let txt=$('passageText').value.trim();if(!txt){$('summaryOutput').textContent='Paste the chapter text or write a few notes first. Then use these headings to create your summary.';return}
+$('summaryOutput').innerHTML='<strong>'+safe(currentChapter())+' · Chapter summary guide</strong><p><b>Main events:</b> Write the 2–3 most important things that happen.</p><p><b>Main message:</b> What is the central lesson?</p><p><b>What it shows about God:</b> Note His character, promises, or actions.</p><p><b>What I can apply:</b> Choose one practical response.</p><p><b>Your reading notes:</b> '+safe(txt).slice(0,900)+(txt.length>900?'…':'')+'</p>'});
+$('markRead').addEventListener('click',()=>{let a=readChapters(),key=currentChapter();if(!a.includes(key))a.push(key);localStorage.setItem('tbs-read-chapters',JSON.stringify(a));$('readStatus').textContent=key+' marked as read ✓';updateReadCount()});
+$('explainVerse').addEventListener('click',()=>{let ref=$('verseRef').value.trim(),v=$('verseText').value.trim();if(!ref||!v){$('verseOutput').textContent='Enter the verse reference and paste its text first.';return}
+$('verseOutput').innerHTML='<strong>'+safe(ref)+' · Understand the verse</strong><p><b>In your own words:</b> What is this verse saying?</p><p><b>Context:</b> Who is speaking, and what is happening around this verse?</p><p><b>Meaning:</b> What does it teach about God, people, or faith?</p><p><b>Live it:</b> How could you put it into practice?</p><p><b>Verse text:</b> '+safe(v)+'</p>'});
+$('explainWord').addEventListener('click',()=>{let w=$('hardWord').value.trim().toLowerCase();if(!w){$('wordOutput').textContent='Type a word first.';return}let meaning=wordMeanings[w];$('wordOutput').innerHTML=meaning?'<strong>'+safe(w)+'</strong><p>'+safe(meaning)+'</p>':'<strong>'+safe(w)+'</strong><p>Look at the sentence around this word, check a Bible dictionary, and compare another Bible translation. Its meaning can depend on the passage. Write the verse reference in My notes so you can study it further.</p>'});
+updateReadCount();
+
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
 </script></body></html>
