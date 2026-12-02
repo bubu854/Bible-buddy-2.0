@@ -287,10 +287,10 @@ if(!book||book.dataset.ready)return;book.dataset.ready='1';
 books.forEach(function(b){var o=document.createElement('option');o.value=b[0];o.textContent=b[0];book.appendChild(o);});
 function fillChapters(){chapter.innerHTML='<option value="all">All chapters</option>';if(book.value==='all'){chapter.disabled=true;return;}chapter.disabled=false;var count=books.find(function(b){return b[0]===book.value})[1];for(var i=1;i<=count;i++){var o=document.createElement('option');o.value=i;o.textContent='Chapter '+i;chapter.appendChild(o);}}
 book.addEventListener('change',fillChapters);
-function parseRef(ref){var m=ref.match(/^(.+?)\\s+(\\d+)(?::(\\d+)(?:[–-](\\d+))?)?$/);if(!m)return null;return {book:m[1],chapter:+m[2]};}
+function parseRef(ref){var m=ref.match(/^(.+?)\s+(\\d+)(?::(\\d+)(?:[–-](\\d+))?)?$/);if(!m)return null;return {book:m[1],chapter:+m[2]};}
 function run(){var q=topic.value.trim().toLowerCase(),found=[];
 Object.keys(topics).forEach(function(k){if(q&&(k.indexOf(q)>=0||q.indexOf(k)>=0))found=found.concat(topics[k]);});
-if(!found.length&&q){var words=q.split(/\\s+/);Object.keys(topics).forEach(function(k){if(words.some(function(w){return w.length>3&&(k.includes(w)||w.includes(k));}))found=found.concat(topics[k]);});}
+if(!found.length&&q){var words=q.split(/\s+/);Object.keys(topics).forEach(function(k){if(words.some(function(w){return w.length>3&&(k.includes(w)||w.includes(k));}))found=found.concat(topics[k]);});}
 var chapters=[];
 found.forEach(function(item){var p=parseRef(item[0]);if(!p)return;if(book.value!=='all'&&p.book!==book.value)return;if(chapter.value!=='all'&&p.chapter!==+chapter.value)return;var key=p.book+'|'+p.chapter;if(!chapters.some(function(x){return x.key===key;}))chapters.push({key:key,book:p.book,chapter:p.chapter});});
 if(!q&&book.value!=='all'){if(chapter.value!=='all')chapters=[{key:book.value+'|'+chapter.value,book:book.value,chapter:+chapter.value}];else chapters=Array.from({length:books.find(function(b){return b[0]===book.value})[1]},function(_,i){return {key:book.value+'|'+(i+1),book:book.value,chapter:i+1};});}
