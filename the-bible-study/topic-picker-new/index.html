@@ -263,7 +263,7 @@ function chooseKeyWords(words,verseText){
  const stop=new Set("and the of to in a is was are be he she they it his her their you your for with that this from by as but or not will shall has have had who which what when then so if on at an into through my me him them us".split(" "));
  const candidates=(words||[]).filter(w=>w&&w.gloss&&w.strongs&&w.gloss.trim().length>2&&!stop.has(w.gloss.trim().toLowerCase()));
  const selected=[],seen=new Set();
- for(const w of candidates){const gloss=w.gloss.trim(),key=gloss.toLowerCase();if(seen.has(key))continue;const at=verseText.toLowerCase().indexOf(key);if(at>=0){selected.push({...w,matchStart:at,matchEnd:at+gloss.length});seen.add(key)}if(selected.length>=5)break}
+ for(const w of candidates){const gloss=w.gloss.trim(),key=gloss.toLowerCase();if(seen.has(key))continue;const at=verseText.toLowerCase().indexOf(key);if(at>=0){selected.push({...w,matchStart:at,matchEnd:at+gloss.length});seen.add(key)}if(selected.length>=4)break}
  return selected.sort((a,b)=>a.matchStart-b.matchStart);
 }
 function highlightVerseText(text,words){
@@ -293,9 +293,11 @@ async function explainVerse(){
   const verseText=blocks.map(v=>'<p><b>'+v.row.number+'.</b> '+v.highlighted+'</p>').join("");
   const contextText=context.map(x=>'<p><b>'+x.number+'.</b> '+safeVerseHtml(verseEntryText(x))+'</p>').join("");
   const reference=(payload.book?.name||match[1])+" "+chapterNo+":"+startVerse+(endVerse!==startVerse?"-"+endVerse:"");
-  const wordsMarkup=[];
+  const uniqueStrong=[...new Set(blocks.flatMap(b=>b.keys.map(w=>w.strongs)).filter(Boolean))];
+  const lexiconPairs=await Promise.all(uniqueStrong.map(async id=>{try{const lr=await fetch(base+"d/stepbible-lexicon/lexicon/"+encodeURIComponent(id)+".json");return [id,lr.ok?lexiconMeaning(await lr.json()):""]}catch(_){return [id,""]}}));
+  const lexiconMap=new Map(lexiconPairs),wordsMarkup=[];
   for(const block of blocks)for(const w of block.keys){
-   let meaning="";try{const lr=await fetch(base+"d/stepbible-lexicon/lexicon/"+encodeURIComponent(w.strongs)+".json");if(lr.ok)meaning=lexiconMeaning(await lr.json())}catch(_){}
+   const meaning=lexiconMap.get(w.strongs)||"";
    const langName=w.language==="hebrew"?(fo?"Hebraiskt":"Hebrew"):w.language==="aramaic"?(fo?"Arameiskt":"Aramaic"):(fo?"Grikskt":"Greek");
    wordsMarkup.push('<article class="wordStudy"><div class="wordTop"><span class="wordOriginal">'+safeVerseHtml(w.text||"")+'</span><span class="wordLang">'+langName+'</span></div><b class="wordGloss">'+safeVerseHtml(w.gloss||"")+'</b>'+(w.transliteration?'<p class="wordTranslit">'+(fo?"Úttala: ":"Pronunciation: ")+safeVerseHtml(w.transliteration)+'</p>':'')+'<p>'+(meaning?safeVerseHtml(meaning):(fo?"Hetta er týdningurin, sum orðið ber í BSB-umsetingini í hesum ørindinum.":"This is the sense represented by this word in the BSB translation of this verse."))+'</p>'+(w.parsingFull?'<small>'+(fo?"Málfrøðiligur bygnaður: ":"Grammar: ")+safeVerseHtml(w.parsingFull)+'</small>':'')+'<small>Strong’s '+safeVerseHtml(w.strongs||"")+'</small></article>');
   }
