@@ -330,7 +330,12 @@ async function explainVerse(){
   let interlinear=null;try{const ir=await fetch(base+"d/bsb-interlinear/"+bookId+"/"+chapterNo+".json");if(ir.ok)interlinear=await ir.json()}catch(_){}
   const originalVerses=interlinear?.chapter?.content||[],blocks=[];
   for(const row of rows){const vw=originalVerses.find(v=>Number(v.verse)===Number(row.number))?.words||[],keys=chooseKeyWords(vw,verseEntryText(row));blocks.push({row,keys,highlighted:highlightVerseText(verseEntryText(row),keys)})}
-  const verseText=blocks.map(v=>'<p><b>'+v.row.number+'.</b> '+v.highlighted+'</p>').join("");
+  const englishVerseText=blocks.map(v=>'<p><b>'+v.row.number+'.</b> '+v.highlighted+'</p>').join("");
+  const faroesePath=bookId+"."+chapterNo+"."+startVerse+(endVerse!==startVerse?"-"+endVerse:"")+".FB";
+  const faroeseUrl="https://www.bible.com/bible/374/"+faroesePath;
+  const verseText=fo
+   ?'<div class="faroeseSource"><p><b>Føroyski bíbliuteksturin</b></p><p>Les hetta ørindið ókeypis á føroyskum hjá YouVersion. Tú nýtist ikki at rita inn.</p><a class="primary faroeseOpen" href="'+faroeseUrl+'" target="_blank" rel="noopener noreferrer">Les føroyska ørindið</a><small>FB – BÍBLIA, ©1961 Bibelselskabet, The Danish Bible Society.</small></div>'
+   :englishVerseText;
   const contextText=context.map(x=>'<p><b>'+x.number+'.</b> '+safeVerseHtml(verseEntryText(x))+'</p>').join("");
   const reference=(payload.book?.name||match[1])+" "+chapterNo+":"+startVerse+(endVerse!==startVerse?"-"+endVerse:"");
   const uniqueStrong=[...new Set(blocks.flatMap(b=>b.keys.map(w=>w.strongs)).filter(Boolean))];
