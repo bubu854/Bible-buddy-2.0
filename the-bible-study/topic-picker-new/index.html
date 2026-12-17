@@ -274,9 +274,9 @@ function highlightVerseText(text,words){
 async function explainVerse(){
  const raw=$("verseReference").value.trim(),out=$("verseResult"),fo=lang==="fo";
  if(!raw){out.innerHTML='<p class="note">'+(fo?"Skriva eitt bíbliuørindi fyrst.":"Enter a Bible reference first.")+'</p>';return}
- const match=raw.match(/^(.+?)\\s+(\\d+)(?::(\\d+)(?:\\s*[-–]\\s*(\\d+))?)?$/);
+ const match=raw.match(/^(.+?)\s+(\d+)(?::(\d+)(?:\s*[-–]\s*(\d+))?)?$/);
  if(!match){out.innerHTML='<p class="note">'+(fo?"Skriva soleiðis: Jóhannes 3:16 ella Romans 8:28-30.":"Use a reference like John 3:16 or Romans 8:28-30.")+'</p>';return}
- let bookName=match[1].toLowerCase().replace(/\\./g,"").replace(/\\s+/g," ").trim();bookName=bibleBookAliases[bookName]||bookName;
+ let bookName=match[1].toLowerCase().replace(/\./g,"").replace(/\s+/g," ").trim();bookName=bibleBookAliases[bookName]||bookName;
  const bookId=bibleBookIds[bookName],chapterNo=Number(match[2]),startVerse=Number(match[3]||1),endVerse=Number(match[4]||match[3]||999);
  if(!bookId||chapterNo<1||startVerse<1||endVerse<startVerse){out.innerHTML='<p class="note">'+(fo?"Eg kenni ikki bókina ella ørindisvísingina. Kanna stavsetingina.":"I could not recognise that book or reference. Check the spelling.")+'</p>';return}
  out.innerHTML='<div class="detailBlock"><p>'+(fo?"Leiti í Bíbliuni og kanna upprunamálið…":"Looking up the passage and checking the original-language words…")+'</p></div>';
