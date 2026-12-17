@@ -287,12 +287,28 @@ function highlightVerseText(text,words){
 function checkVerseAnswer(n){
  const fo=lang==="fo",field=$("verseQ"+n),feedback=$("verseQ"+n+"Feedback"),answer=(field?.value||"").trim();
  if(!answer){feedback.innerHTML='<p class="answerFeedback">'+(fo?"Skriva eitt svar fyrst.":"Write an answer first.")+'</p>';return}
- const words=answer.toLowerCase().match(/[a-zA-Záðáéíóúýæøå]+/g)||[],unique=[...new Set(words)],developed=unique.length>=8,partial=unique.length>=4;
- const explanation=window.currentVerseExplanation||"";
- const heading=fo?(!partial?"Ikki heilt enn":!developed?"Tú ert á rættari leið":"Gott arbeiði"):(!partial?"Not quite yet":!developed?"You're on the right track":"Good effort");
- const body=fo?(!partial?"Svarið er ov stutt til at vísa, um tú hevur skilt høvuðsboðskapin. Les frágreiðingina niðanfyri og royn aftur.":!developed?"Tú hevur eina byrjan. Greið meira frá, hví hetta er týdningarmikið.":"Tú hevur skrivað eitt meira útgreinað svar. Kanna, um tað samsvarar við frágreiðingina."):(!partial?"Your answer is too short to show whether you've understood the main message. Read the explanation below and try again.":!developed?"You've made a start. Explain a little more about why this matters.":"You've written a developed answer. Check it against the explanation below.");
- feedback.innerHTML='<div class="answerFeedback"><b>'+heading+'</b><p>'+body+'</p>'+(explanation?'<b>'+(fo?"Frágreiðing:":"Explanation:")+'</b><p>'+safeVerseHtml(explanation)+'</p>':'')+'</div>';
+ const words=answer.toLowerCase().match(/[a-zA-Záðáéíóúýæøå]+/g)||[],unique=[...new Set(words)];
+ const explanation=window.currentVerseExplanation||"",sourceText=(explanation+" "+($("verseResult")?.innerText||"")).toLowerCase();
+ const stop=new Set("this that with from your what have will them then they their into through about could would main message verse simple explanation questions write answer bible standard the and for are was were you your about how can could should would what when where which who".split(" "));
+ const meaningful=unique.filter(w=>w.length>3&&!stop.has(w)),sourceWords=new Set((sourceText.match(/[a-zA-Záðáéíóúýæøå]{4,}/g)||[]).filter(w=>!stop.has(w)));
+ const overlap=meaningful.filter(w=>sourceWords.has(w)).length;
+ let level;
+ if(n===1)level=meaningful.length<4||overlap===0?0:overlap>=2&&meaningful.length>=7?2:1;
+ else level=meaningful.length<4?0:meaningful.length>=8?2:1;
+ const heading=fo?["Ikki heilt enn","Tú ert á rættari leið","Gott arbeiði"][level]:["Not quite yet","You're on the right track","Good effort"][level];
+ const body=fo?[
+  "Svarið vísir ikki enn greitt, at tú hevur fingið høvuðsboðskapin. Les frágreiðingina niðanfyri og royn aftur við egnum orðum.",
+  "Tú hevur eina byrjan. Greið meira frá, hvussu svarið hongur saman við ørindinum.",
+  "Tú hevur skrivað eitt gott, útgreinað svar. Kanna, um tú hevur fingið høvuðsboðskapin við."
+ ][level]:[
+  "Your answer doesn't clearly show the main message yet. Read the explanation below and try again in your own words.",
+  "You've made a start. Explain more about how your answer connects to the verse.",
+  "You've written a developed answer. Check that you've included the main message."
+ ][level];
+ const caution=fo?"Hetta er ein einfaldur orð-kanningarháttur, ikki ein fullkomin meting av týdninginum í svarinum.":"This is a simple word-match check, not a full understanding of your answer.";
+ feedback.innerHTML='<div class="answerFeedback"><b>'+heading+'</b><p>'+body+'</p>'+(explanation?'<b>'+(fo?"Frágreiðing:":"Explanation:")+'</b><p>'+safeVerseHtml(explanation)+'</p>':'')+'<small>'+caution+'</small></div>';
 }
+
 function commentaryText(entry){if(!entry)return "";if(typeof entry.text==="string")return entry.text.trim();if(Array.isArray(entry.content))return entry.content.map(x=>typeof x==="string"?x:(x?.text||"")).join(" ").trim();return ""}
 
 async function explainVerse(){
@@ -330,7 +346,7 @@ async function explainVerse(){
   const commentaryResults=await Promise.all(commentaryIds.map(async id=>{try{const cr=await fetch(base+"c/"+id+"/"+bookId+"/"+chapterNo+".simple.json");if(!cr.ok)return null;return {id,data:await cr.json()}}catch(_){return null}}));
   for(const result of commentaryResults){const entries=result?.data?.chapter?.content||[];for(const entry of entries){const verse=Number(entry.number);if(entry.type==="verse"&&verse>=startVerse&&verse<=endVerse){const note=commentaryText(entry);if(note)commentaryNotes.push({verse,text:note,source:result.id})}}}
   const selectedNotes=[];for(let v=startVerse;v<=endVerse;v++){const note=commentaryNotes.find(x=>x.verse===v);if(note)selectedNotes.push(note.text)}
-  const commentaryExplanation=[...new Set(selectedNotes)].join("\\n\\n");
+  const commentaryExplanation=[...new Set(selectedNotes)].map(note=>note.length>850?note.slice(0,850).trim()+"…":note).join("\\n\\n");
   const explanationFallback=fo?"Vit kunnu ikki finna eina serstaka bíbliuviðmerking til hetta ørindið. Les tað saman við versunum rundanum fyri at skilja samanhangin.":"No specific commentary note was found for this verse. Read it with the surrounding verses to understand its context.";
   window.currentVerseExplanation=commentaryExplanation||explanationFallback;
   const specialKey=bookName==="romans"&&chapterNo===6&&startVerse<=23&&endVerse>=23?"romans":bookName==="psalm"&&chapterNo===23&&startVerse<=4&&endVerse>=4?"psalm":null;
