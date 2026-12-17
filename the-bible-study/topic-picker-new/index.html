@@ -293,28 +293,55 @@ function highlightVerseText(text,words){
 function checkVerseAnswer(n){
  const fo=lang==="fo",field=$("verseQ"+n),feedback=$("verseQ"+n+"Feedback"),answer=(field?.value||"").trim();
  if(!answer){feedback.innerHTML='<p class="answerFeedback">'+(fo?"Skriva eitt svar fyrst.":"Write an answer first.")+'</p>';return}
- const words=answer.toLowerCase().match(/[a-zA-Záðáéíóúýæøå]+/g)||[],unique=[...new Set(words)];
- const explanation=window.currentVerseExplanation||"",sourceText=(explanation+" "+($("verseResult")?.innerText||"")).toLowerCase();
- const stop=new Set("this that with from your what have will them then they their into through about could would main message verse simple explanation questions write answer bible standard the and for are was were you your about how can could should would what when where which who".split(" "));
- const meaningful=unique.filter(w=>w.length>3&&!stop.has(w)),sourceWords=new Set((sourceText.match(/[a-zA-Záðáéíóúýæøå]{4,}/g)||[]).filter(w=>!stop.has(w)));
- const overlap=meaningful.filter(w=>sourceWords.has(w)).length;
- let level;
- if(n===1)level=meaningful.length<4||overlap===0?0:overlap>=2&&meaningful.length>=7?2:1;
- else level=meaningful.length<4?0:meaningful.length>=8?2:1;
- const heading=fo?["Ikki heilt enn","Tú ert á rættari leið","Gott arbeiði"][level]:["Not quite yet","You're on the right track","Good effort"][level];
- const body=fo?[
-  "Svarið vísir ikki enn greitt, at tú hevur fingið høvuðsboðskapin. Les frágreiðingina niðanfyri og royn aftur við egnum orðum.",
-  "Tú hevur eina byrjan. Greið meira frá, hvussu svarið hongur saman við ørindinum.",
-  "Tú hevur skrivað eitt gott, útgreinað svar. Kanna, um tú hevur fingið høvuðsboðskapin við."
- ][level]:[
-  "Your answer doesn't clearly show the main message yet. Read the explanation below and try again in your own words.",
-  "You've made a start. Explain more about how your answer connects to the verse.",
-  "You've written a developed answer. Check that you've included the main message."
- ][level];
- const caution=fo?"Hetta er ein einfaldur orð-kanningarháttur, ikki ein fullkomin meting av týdninginum í svarinum.":"This is a simple word-match check, not a full understanding of your answer.";
- feedback.innerHTML='<div class="answerFeedback"><b>'+heading+'</b><p>'+body+'</p>'+(explanation?'<b>'+(fo?"Frágreiðing:":"Explanation:")+'</b><p>'+safeVerseHtml(explanation)+'</p>':'')+'<small>'+caution+'</small></div>';
+ const normalise=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9áðáéíóúýæøå\s]/gi," ").replace(/\s+/g," ").trim();
+ const a=normalise(answer),explanation=normalise(window.currentVerseExplanation||"");
+ const concepts=[
+  {id:"god",fo:"Gud",en:"God",words:["god","gud","harrin","harrans","skapari"]},
+  {id:"jesus",fo:"Jesus",en:"Jesus",words:["jesus","jesusi","kristus","frelsari"]},
+  {id:"love",fo:"kærleika",en:"love",words:["love","loving","kærleiki","kærleikan","elska","elskar","elskaður"]},
+  {id:"faith",fo:"trúgv",en:"faith",words:["faith","believe","believes","trust","trúgv","trýr","trúgva","álit","lita"]},
+  {id:"forgive",fo:"fyrigeving",en:"forgiveness",words:["forgive","forgives","forgiven","forgiveness","fyrigeva","fyrigevi","fyrigeving","fyrigevur"]},
+  {id:"sin",fo:"synd",en:"sin",words:["sin","sins","synd","syndina","syndir"]},
+  {id:"gift",fo:"gáva",en:"gift",words:["gift","freely","grace","gáva","náði","ókeypis"]},
+  {id:"life",fo:"lívið",en:"life",words:["life","living","lívið","lív","ævigt","ævinleiki"]},
+  {id:"fear",fo:"óttan",en:"fear",words:["fear","afraid","scared","óttast","óttin","óttan","ræddur","ræðsla"]},
+  {id:"pray",fo:"bøn",en:"prayer",words:["pray","prayer","praying","biðja","biðji","bøn","bønir"]},
+  {id:"help",fo:"hjálp",en:"help",words:["help","helping","support","hjálp","hjálpa","hjálpir","stuðla"]},
+  {id:"kindness",fo:"góðska",en:"kindness",words:["kind","kindness","good","góð","gott","góðska","hjálpsamur"]},
+  {id:"obedience",fo:"lýdni",en:"following",words:["follow","following","obey","obedience","fylgja","fylgi","lýða","lýdni"]},
+  {id:"hardship",fo:"trupulleikar",en:"hardship",words:["hardship","trouble","valley","trupulleikar","dalur","dalin","svárar","svært"]},
+  {id:"hope",fo:"vón",en:"hope",words:["hope","hopeful","vón","vónar","vónast"]},
+  {id:"people",fo:"onnur fólk",en:"other people",words:["people","others","friend","friends","fólk","onnur","vinur","vinir","næsti"]}
+ ];
+ const found=concepts.filter(x=>x.words.some(w=>a.split(" ").includes(normalise(w))));
+ const expected=concepts.filter(x=>x.words.some(w=>explanation.split(" ").includes(normalise(w))));
+ const meaningful=a.split(" ").filter(w=>w.length>2);
+ let level=0;
+ if(n===1){
+  const relevant=expected.length?found.filter(x=>expected.some(y=>y.id===x.id)):found;
+  level=relevant.length>=2&&meaningful.length>=8?2:relevant.length>=1&&meaningful.length>=4?1:0;
+ }else{
+  const actionWords=["help","hjálpa","hjálpi","show","sýna","sigi","do","gera","verða","be","choose","velja","biðja","pray","forgive","fyrigeva","love","elska","trust","lita","trúgva","follow","fylgja","stand","standa","support","stuðla"];
+  const hasAction=actionWords.some(w=>a.split(" ").includes(normalise(w)));
+  level=meaningful.length>=9&&hasAction&&found.length>=1?2:meaningful.length>=4&&(hasAction||found.length>=1)?1:0;
+ }
+ const heading=fo?["Ikki heilt enn","Tú ert á rættari leið","Gott arbeiði"][level]:["Not quite yet","You're on the right track","Good work"][level];
+ let body;
+ if(fo){
+  if(level===0)body=n===1?"Eg síggi ikki heilt høvuðsboðskapin í svarinum enn. Royn at nevna, hvat ørindið lærir um Gud, Jesus ella tað, sum hendir í ørindinum.":"Royn at greiða frá einum ítøkiligum tingi, tú kanst gera í gerandisdegnum vegna hetta ørindið.";
+  else if(level===1)body=n===1?"Tú hevur fingið ein týdningarmiklan part við. Legg afturat, hví hetta er týdningarmikið, og hvussu tað hongur saman við ørindinum.":"Tú hevur eina góða byrjan. Greið eitt sindur meira frá, hvat tú konkret kanst gera, og hvørjum tað kann hjálpa.";
+  else body=n===1?"Tú hevur greitt frá einum týðandi boðskapi og víst, hví hann hevur týdning. Gott hugsað!":"Tú hevur knýtt ørindið at veruliga lívinum og nevnt eina ítøkiliga handling. Gott arbeiði!";
+ }else{
+  if(level===0)body=n===1?"I can't clearly see the verse's main message in your answer yet. Try mentioning what it teaches about God, Jesus, or what is happening in the verse.":"Try describing one specific thing you could do in everyday life because of this verse.";
+  else if(level===1)body=n===1?"You've included an important part. Add why it matters and how it connects to the verse.":"Good start. Explain a little more about what you could actually do and who it could help.";
+  else body=n===1?"You've explained an important message and why it matters. Well thought out!":"You've connected the verse to real life and included a practical action. Good work!";
+ }
+ const matched=found.slice(0,3).map(x=>fo?x.fo:x.en);
+ const detail=matched.length?(fo?"Eg leggi merki til, at tú nevnir: "+matched.join(", ")+".": "I noticed these ideas in your answer: "+matched.join(", ")+"."):"";
+ const next=fo?(n===1?"Royn eisini at brúka tíni egnu orð.":"Dømi: Hvat kanst tú gera, siga ella broyta?"):(n===1?"Try putting the message in your own words too.":"For example: what could you do, say, or change?");
+ const caution=fo?"Hetta er ein einfaldur orð- og hugtakakanningarháttur. Hann kann skilja fleiri føroysk orð, men er ikki ein fullkomin meting av svarinum.":"This is a simple keyword and concept check. It recognises several Faroese words, but it is not a perfect understanding of your answer.";
+ feedback.innerHTML='<div class="answerFeedback"><b>'+heading+'</b><p>'+body+'</p>'+(detail?'<p>'+safeVerseHtml(detail)+'</p>':'')+'<p>'+next+'</p>'+(window.currentVerseExplanation?'<b>'+(fo?"Frágreiðing:":"Explanation:")+'</b><p>'+safeVerseHtml(window.currentVerseExplanation)+'</p>':'')+'<small>'+caution+'</small></div>';
 }
-
 function commentaryText(entry){if(!entry)return "";if(typeof entry.text==="string")return entry.text.trim();if(Array.isArray(entry.content))return entry.content.map(x=>typeof x==="string"?x:(x?.text||"")).join(" ").trim();return ""}
 
 async function explainVerse(){
