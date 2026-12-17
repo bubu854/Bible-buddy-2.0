@@ -284,6 +284,26 @@ function highlightVerseText(text,words){
  for(const w of words){if(w.matchStart<cursor)continue;out+=safeVerseHtml(text.slice(cursor,w.matchStart));out+='<mark class="verseKey">'+safeVerseHtml(text.slice(w.matchStart,w.matchEnd))+'</mark>';cursor=w.matchEnd}
  return out+safeVerseHtml(text.slice(cursor));
 }
+function checkVerseAnswer(n){
+ const fo=lang==="fo",field=$("verseQ"+n),feedback=$("verseQ"+n+"Feedback"),answer=(field?.value||"").trim();
+ if(!answer){feedback.innerHTML='<p class="answerFeedback">'+(fo?"Skriva eitt svar fyrst, so kann eg geva tær eina afturmelding.":"Write an answer first, then I can give you feedback.")+'</p>';return}
+ const words=answer.toLowerCase().match(/[a-zA-Záðáéíóúýæøå]+/g)||[],unique=[...new Set(words)];
+ const actionWords=fo?["eg","kann","vil","hjálpa","gera","fyrigeva","biðja","liva","vísa","trúgva","gud","jesus"]:["I","can","will","help","do","forgive","pray","live","show","trust","God","Jesus"];
+ const hasAction=unique.some(w=>actionWords.includes(w));
+ const verseWords=(($("verseResult")?.innerText||"").toLowerCase().match(/[a-záðáéíóúýæøå]{4,}/g)||[]).filter(w=>!["this","that","with","from","your","what","this","that","have","will","them","then","they","their","into","through","about","could","would","main","message","verse","simple","explanation","questions","write","answer","bible","standard"].includes(w));
+ const overlap=unique.filter(w=>verseWords.includes(w)).length;
+ let level=0;
+ if(n===1){level=(unique.length>=9&&(overlap>=2||unique.length>=16))?2:(unique.length>=4&&(overlap>=1||unique.length>=8))?1:0}
+ else{level=(unique.length>=8&&hasAction)?2:(unique.length>=4&&(hasAction||unique.length>=7))?1:0}
+ const messages=fo?[
+  ["Ikki heilt enn. Les ørindið umaftur og royn at greiða frá høvuðsboðskapinum við egnum orðum.","Tú ert á rættari leið! Tú hevur eina góða byrjan. Legg afturat, hví tað hevur týdning.","Perfekt! Tú hevur greitt væl frá tínum egna svari."],
+  ["Ikki heilt enn. Hugsa um eina ítøkiliga gerð, tú kanst gera í gerandisdegnum.","Tú ert á rættari leið! Ger svarið eitt sindur meira ítøkiligt.","Perfekt! Tú nevnir eina ítøkiliga leið at brúka hetta í tínum lívi."]
+ ]:[
+  ["Not quite yet. Read the verse again and try to explain its main message in your own words.","You're on the right track! You've made a good start. Add why the message matters.","Perfect! You've explained the main message clearly in your own words."],
+  ["Not quite yet. Think of one real action you could take in everyday life.","You're on the right track! Make your answer a little more specific.","Perfect! You gave a clear, practical way to use this in your life."]
+ ];
+ feedback.innerHTML='<p class="answerFeedback">'+messages[n-1][level]+'</p>';
+}
 async function explainVerse(){
  const raw=$("verseReference").value.trim(),out=$("verseResult"),fo=lang==="fo";
  if(!raw){out.innerHTML='<p class="note">'+(fo?"Skriva eitt bíbliuørindi fyrst.":"Enter a Bible reference first.")+'</p>';return}
@@ -322,7 +342,7 @@ async function explainVerse(){
   const shortMeaning=special||(fo?"Hetta ørindið minnir okkum á, at Gud er góður og vil hjálpa okkum at liva eftir sínum orði. Les orðini og hugsa um, hvat tey merkja í samanhanginum.":"This verse teaches us something about God and how to live. Read the words around it too, so you understand what the verse means in its context.");
   const q1=fo?"Hvat er høvuðsboðskapurin í hesum ørindinum?":"What is the main message of this verse?";
   const q2=fo?"Hvussu kanst tú brúka hetta í tínum egna lívi?":"How could you use this in your own life?";
-  out.innerHTML='<div class="detailBlock"><h3>'+safeVerseHtml(reference)+'</h3><p class="note">Berean Standard Bible</p>'+verseText+'</div>'+keySection+'<div class="detailBlock verseExplanation"><h3>'+(fo?"Frágreiðing":"Simple explanation")+'</h3><p>'+safeVerseHtml(shortMeaning)+'</p></div><div class="detailBlock verseQuestions"><h3>'+(fo?"Spurningar":"Questions about the verse")+'</h3><label for="verseQ1">1. '+q1+'</label><textarea id="verseQ1" placeholder="'+(fo?"Skriva títt svar…":"Write your answer…")+'"></textarea><label for="verseQ2">2. '+q2+'</label><textarea id="verseQ2" placeholder="'+(fo?"Skriva títt svar…":"Write your answer…")+'"></textarea></div>';
+  out.innerHTML='<div class="detailBlock"><h3>'+safeVerseHtml(reference)+'</h3><p class="note">Berean Standard Bible</p>'+verseText+'</div>'+keySection+'<div class="detailBlock verseExplanation"><h3>'+(fo?"Frágreiðing":"Simple explanation")+'</h3><p>'+safeVerseHtml(shortMeaning)+'</p></div><div class="detailBlock verseQuestions"><h3>'+(fo?"Spurningar":"Questions about the verse")+'</h3><label for="verseQ1">1. '+q1+'</label><textarea id="verseQ1" placeholder="'+(fo?"Skriva títt svar…":"Write your answer…")+'"></textarea><button class="secondary answerButton" type="button" onclick="checkVerseAnswer(1)">'+(fo?"Svara":"Answer")+'</button><div id="verseQ1Feedback" aria-live="polite"></div><label for="verseQ2">2. '+q2+'</label><textarea id="verseQ2" placeholder="'+(fo?"Skriva títt svar…":"Write your answer…")+'"></textarea><button class="secondary answerButton" type="button" onclick="checkVerseAnswer(2)">'+(fo?"Svara":"Answer")+'</button><div id="verseQ2Feedback" aria-live="polite"></div></div>';
  }catch(err){out.innerHTML='<div class="detailBlock"><h3>'+(fo?"Fann ikki ørindið":"Could not find that passage")+'</h3><p>'+(fo?"Kanna bókina, kapitlið og ørindini. Um tú ert uttan internet, royn aftur, tá tú ert online.":"Check the book, chapter and verse numbers. If you are offline, try again when connected.")+'</p></div>'}
 }
 
