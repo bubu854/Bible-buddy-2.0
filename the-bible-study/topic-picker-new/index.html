@@ -340,7 +340,7 @@ async function explainVerse(){
   const faroesePath=bookId+"."+chapterNo+"."+startVerse+(endVerse!==startVerse?"-"+endVerse:"")+".FB";
   const faroeseUrl="https://www.bible.com/bible/374/"+faroesePath;
   const verseText=fo
-   ?'<div class="faroeseSource"><p><b>Føroyski bíbliuteksturin</b></p><p>Les hetta ørindið ókeypis á føroyskum hjá YouVersion. Tú nýtist ikki at rita inn.</p><a class="primary faroeseOpen" href="'+faroeseUrl+'" target="_blank" rel="noopener noreferrer">Les føroyska ørindið</a><small>FB – BÍBLIA, ©1961 Bibelselskabet, The Danish Bible Society.</small></div>'
+   ?'<div class="faroeseSource" style="margin:10px 0;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:transparent"><p style="margin:0 0 7px;font-size:.9em">Tað ber ikki til at síggja ørindið her. Vinarliga trýst á knøttin.</p><a class="secondary faroeseOpen" style="display:inline-block;padding:7px 11px;font-size:.88em;text-decoration:none" href="'+faroeseUrl+'" target="_blank" rel="noopener noreferrer">Les føroyska ørindið</a><p style="margin:8px 0 3px;font-size:.82em">Um tú ikki hevur atgongd til appuna, trýst á <a href="'+faroeseUrl+'" target="_blank" rel="noopener noreferrer">leinkjuna her</a> fyri at lesa ørindið á heimasíðuni.</p><small>FB – BÍBLIA, ©1961 Bibelselskabet, The Danish Bible Society.</small></div>'
    :englishVerseText;
   const contextText=context.map(x=>'<p><b>'+x.number+'.</b> '+safeVerseHtml(verseEntryText(x))+'</p>').join("");
   const reference=(payload.book?.name||match[1])+" "+chapterNo+":"+startVerse+(endVerse!==startVerse?"-"+endVerse:"");
