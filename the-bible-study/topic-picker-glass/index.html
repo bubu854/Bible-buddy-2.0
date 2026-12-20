@@ -699,4 +699,159 @@ renderTopics();renderDashboard();setLanguage(lang);
  buildSettings();buildPlans();addNav();
 })();
 </script>
+
+<style id="glass-professional-upgrade">
+/* Glass edition: refined dashboard, reading tools and motion */
+:root{--glass-bg:rgba(255,255,255,.72);--glass-line:rgba(105,135,112,.18);--glass-shadow:0 14px 38px rgba(35,65,45,.08)}
+body{transition:background-color .28s,color .28s}
+.appHeader .hero{backdrop-filter:blur(18px)}
+.dailyVerse,.dashContinue,.dashFeature,.dashStat,.panel,.topic,.ideaCard,.featureCard,.planCard{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.dailyVerse{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(246,250,246,.94),rgba(232,241,232,.82));border:1px solid rgba(90,130,99,.18);border-radius:22px;box-shadow:var(--glass-shadow);padding:22px}
+.dailyVerse:after{content:"✦";position:absolute;right:18px;top:4px;font-size:82px;color:rgba(72,112,82,.07);pointer-events:none}
+.weeklyCard{margin:13px 0 20px;padding:18px 19px;border:1px solid var(--glass-line);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:var(--glass-shadow);backdrop-filter:blur(16px)}
+.weeklyHead{display:flex;justify-content:space-between;align-items:center;gap:12px}.weeklyHead strong{color:#244b3b}.weeklyHead small{color:#7d8a80}
+.weeklyBars{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-top:15px;align-items:end}
+.weekDay{display:flex;flex-direction:column;align-items:center;gap:7px;color:#829087;font-size:10px}
+.weekBar{height:54px;width:100%;max-width:22px;border-radius:20px;background:#edf2ed;display:flex;align-items:end;overflow:hidden}
+.weekBar span{display:block;width:100%;border-radius:20px;background:linear-gradient(180deg,#8eaf91,#315e45);min-height:3px}
+.weeklyFoot{font-size:11px;color:#859087;margin:12px 0 0}
+.settingsGroup{margin:14px 0;padding:18px;border:1px solid var(--glass-line);border-radius:19px;background:rgba(255,255,255,.76);box-shadow:var(--glass-shadow);backdrop-filter:blur(14px)}
+.settingsGroup h3{margin:0 0 5px;color:#244b3b;font-size:16px}.settingsGroup>p{margin:0 0 12px;color:#7d887f;font-size:12px}
+.settingsControl{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid #eaf0ea;color:#33483a;font-size:14px}
+.settingsControl:first-of-type{border-top:0}.settingsControl select,.settingsControl input[type=range]{max-width:52%;accent-color:#315e45}
+.settingsControl select{padding:9px 11px;border:1px solid #dce7dd;border-radius:10px;background:#fff;color:#244b3b;font:inherit}
+.settingsControl input[type=checkbox]{width:20px;height:20px;accent-color:#315e45}
+.readingToolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:12px;border:1px solid var(--glass-line);border-radius:17px;background:rgba(255,255,255,.78);box-shadow:var(--glass-shadow);backdrop-filter:blur(14px)}
+.readingToolbar button{border:1px solid #dce7dd;background:#f6faf6;color:#315e45;border-radius:11px;padding:9px 12px;font:700 12px -apple-system,BlinkMacSystemFont,sans-serif}
+.readingToolbar button[aria-pressed=true]{background:#315e45;color:#fff;border-color:#315e45}
+.readingToolbar .readingSize{display:flex;align-items:center;gap:7px;margin-left:auto;color:#68786d;font-size:12px}
+#passages{font-size:var(--reading-size,16px);line-height:2.05}
+body.reading-focus{background:#fff!important}
+body.reading-focus .appHeader,body.reading-focus #bottomNav,body.reading-focus #home,body.reading-focus #ideasPage,body.reading-focus #settingsPage,body.reading-focus #study>.brand,body.reading-focus #study>h2,body.reading-focus #study>p,body.reading-focus #study>#studyMeta,body.reading-focus #study>#studyProgress,body.reading-focus #study>.section-title,body.reading-focus #study>.panel:not(:has(#passages)){display:none!important}
+body.reading-focus #study{display:block!important;max-width:760px;margin:0 auto;padding:25px 18px 70px}
+body.reading-focus #study .readingToolbar{position:sticky;top:8px;z-index:5}
+body.reading-focus #study .panel:has(#passages){border:0;box-shadow:none;padding:14px 0;background:transparent}
+body.reading-focus #study #passages{font-size:var(--reading-size,19px);line-height:2.1;color:#283c30}
+body.reading-focus #study #readBibleTitle{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+body.reading-focus #study #back{margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference){.topic,.dashContinue,.primary,.secondary,.navBtn{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}.topic:hover,.dashContinue:hover,.dashFeature:hover{transform:translateY(-2px)}}
+body.theme-dark .weeklyCard,body.theme-dark .settingsGroup,body.theme-dark .readingToolbar{background:rgba(30,38,32,.88);border-color:#39483d}
+body.theme-dark .weeklyHead strong,body.theme-dark .settingsGroup h3,body.theme-dark .settingsControl{color:#e7eee7}
+body.theme-dark .settingsControl{border-color:#3b483e}body.theme-dark .settingsControl select{background:#202a23;color:#edf4ed;border-color:#47574a}
+body.theme-dark .readingToolbar button{background:#27352b;color:#dcebdd;border-color:#45584a}
+body.theme-dark .readingToolbar button[aria-pressed=true]{background:#d6bd80;color:#1e2a21}
+body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);border-color:#39483d}
+</style>
+
+<script id="glass-professional-functionality">
+(function(){
+ const $=id=>document.getElementById(id);
+ const fo=()=>document.documentElement.lang==="fo";
+ const words=(en,far)=>fo()?far:en;
+ const safe=(v)=>String(v||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(_){return fallback}};
+ const set=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+ // Weekly activity counts study sessions opened on each calendar day.
+ function recordActivity(){
+  const days=get("bibleStudyActivity",{}),key=new Date().toISOString().slice(0,10);
+  days[key]=(days[key]||0)+1;set("bibleStudyActivity",days);renderWeek();
+ }
+ function renderWeek(){
+  const host=$("weeklyProgress");if(!host)return;
+  const days=get("bibleStudyActivity",{}),labels=words(["M","T","W","T","F","S","S"],["M","T","M","H","F","L","S"]);
+  const today=new Date(),items=[];
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const key=d.toISOString().slice(0,10);items.push({key,n:days[key]||0,label:labels[(d.getDay()+6)%7]})}
+  const max=Math.max(1,...items.map(x=>x.n));
+  host.innerHTML='<div class="weeklyHead"><strong>'+words("Your week","Tín vika")+'</strong><small>'+items.reduce((a,x)=>a+(x.n>0?1:0),0)+' '+words("active days","virknisdagar")+'</small></div><div class="weeklyBars">'+items.map(x=>'<div class="weekDay"><div class="weekBar"><span style="height:'+Math.max(x.n?10:3,Math.round(x.n/max*100))+'%"></span></div>'+x.label+'</div>').join("")+'</div><p class="weeklyFoot">'+words("Study sessions opened on this device · last 7 days","Bíbliulestrar opnaðir á hesum tólinum · seinastu 7 dagarnar")+'</p>';
+ }
+ function addWeekly(){
+  if($("weeklyProgress"))return;
+  const box=document.createElement("section");box.id="weeklyProgress";box.className="weeklyCard";$("home")?.querySelector(".dailyVerse")?.after(box);renderWeek();
+ }
+ function buildProSettings(){
+  const page=$("settingsPage");if(!page||$("professionalSettings"))return;
+  const wrap=document.createElement("div");wrap.id="professionalSettings";
+  wrap.innerHTML=
+   '<section class="settingsGroup"><h3>'+words("Appearance","Útsjónd")+'</h3><p>'+words("Choose a theme for your reading space.","Vel eitt snið til tín lestrarstað.")+'</p><div class="settingsControl"><span>'+words("Theme","Snið")+'</span><select id="proTheme"><option value="light">Clean light</option><option value="forest">Soft forest</option><option value="sand">Warm sand</option><option value="dark">Midnight</option></select></div><div class="settingsControl"><span>'+words("Language","Mál")+'</span><button class="secondary" id="proLanguage" type="button">'+words("Switch language","Skifta mál")+'</button></div></section>'+
+   '<section class="settingsGroup"><h3>'+words("Reading preferences","Lestrarstillingar")+'</h3><p>'+words("Make Bible reading comfortable.","Ger bíbliulesturin lagaligan.")+'</p><div class="settingsControl"><label for="proTextSize">'+words("Text size","Tekststødd")+'</label><input id="proTextSize" type="range" min="14" max="25" value="17"></div><div class="settingsControl"><label for="proFocusDefault">'+words("Open reading in focus mode","Opna lestur í friðarligum lesihátti")+'</label><input id="proFocusDefault" type="checkbox"></div><div class="settingsControl"><label for="proReducedMotion">'+words("Reduce animations","Minka um rørslur")+'</label><input id="proReducedMotion" type="checkbox"></div></section>'+
+   '<section class="settingsGroup"><h3>'+words("Reminders & sound","Áminningar og ljóð")+'</h3><p>'+words("These preferences are saved on this device. Browser reminders depend on device and browser support.","Hesar stillingar verða goymdar á hesum tólinum. Áminningar eru treytaðar av kaganum og tólinum.")+'</p><div class="settingsControl"><label for="proReminders">'+words("Allow study reminders","Loyva lestrar-áminningum")+'</label><input id="proReminders" type="checkbox"></div><div class="settingsControl"><label for="proSound">'+words("Interface sounds","Ljóð í appini")+'</label><input id="proSound" type="checkbox"></div></section>'+
+   '<p class="note">'+words("Your preferences and study data stay in this browser on this device.","Tínar stillingar og lestrarupplýsingar verða verandi í hesum kaga á hesum tólinum.")+'</p>';
+  page.appendChild(wrap);
+  $("proTheme").value=localStorage.getItem("bibleStudyTheme")||"light";
+  $("proTextSize").value=localStorage.getItem("bibleStudyTextSize")||"17";
+  $("proFocusDefault").checked=localStorage.getItem("bibleStudyFocusDefault")==="true";
+  $("proReducedMotion").checked=localStorage.getItem("bibleStudyReducedMotion")==="true";
+  $("proReminders").checked=localStorage.getItem("bibleStudyReminders")==="true";
+  $("proSound").checked=localStorage.getItem("bibleStudySound")==="true";
+  $("proTheme").addEventListener("change",e=>{const b=document.querySelector('[data-theme-choice="'+e.target.value+'"]');if(b)b.click();else{localStorage.setItem("bibleStudyTheme",e.target.value);document.body.classList.toggle("theme-dark",e.target.value==="dark")}});
+  $("proLanguage").addEventListener("click",()=>{if(typeof window.setLanguage==="function")window.setLanguage(fo()?"en":"fo")});
+  $("proTextSize").addEventListener("input",e=>{localStorage.setItem("bibleStudyTextSize",e.target.value);applyTextSize()});
+  $("proFocusDefault").addEventListener("change",e=>localStorage.setItem("bibleStudyFocusDefault",String(e.target.checked)));
+  $("proReducedMotion").addEventListener("change",e=>{localStorage.setItem("bibleStudyReducedMotion",String(e.target.checked));document.body.classList.toggle("reduce-motion",e.target.checked)});
+  $("proReminders").addEventListener("change",async e=>{
+   if(e.target.checked&&"Notification" in window&&Notification.permission==="default"){try{const permission=await Notification.requestPermission();if(permission!=="granted")e.target.checked=false}catch(_){e.target.checked=false}}
+   if(e.target.checked&&!("Notification" in window)){e.target.checked=false;alert(words("This browser does not support notifications.","Hesin kagin stuðlar ikki fráboðanum."))}
+   localStorage.setItem("bibleStudyReminders",String(e.target.checked));
+  });
+  $("proSound").addEventListener("change",e=>localStorage.setItem("bibleStudySound",String(e.target.checked)));
+ }
+ function applyTextSize(){document.documentElement.style.setProperty("--reading-size",(localStorage.getItem("bibleStudyTextSize")||"17")+"px");const slider=$("proTextSize");if(slider)slider.value=localStorage.getItem("bibleStudyTextSize")||"17"}
+ function makeReadingTools(){
+  const study=$("study");if(!study||$("readingToolbar"))return;
+  const bar=document.createElement("div");bar.id="readingToolbar";bar.className="readingToolbar";
+  bar.innerHTML='<button type="button" id="focusToggle" aria-pressed="false">'+words("Focus reading","Lesifriður")+'</button><button type="button" id="bookmarkPassage">'+words("☆ Bookmark passage","☆ Goym ørindi")+'</button><button type="button" id="openChapter">'+words("Open chapter ↗","Opna kapittul ↗")+'</button><span class="readingSize"><span>A</span><input id="inlineTextSize" type="range" min="14" max="25" value="17" aria-label="'+words("Reading text size","Tekststødd")+'"></span>';
+  const anchor=$("passages")?.closest(".panel");if(anchor)anchor.before(bar);
+  $("inlineTextSize").value=localStorage.getItem("bibleStudyTextSize")||"17";
+  $("inlineTextSize").addEventListener("input",e=>{localStorage.setItem("bibleStudyTextSize",e.target.value);applyTextSize()});
+  $("focusToggle").addEventListener("click",()=>{const active=document.body.classList.toggle("reading-focus");$("focusToggle").setAttribute("aria-pressed",String(active));$("focusToggle").textContent=active?words("Exit focus","Far úr lesifriði"):words("Focus reading","Lesifriður")});
+  $("bookmarkPassage").addEventListener("click",()=>{
+   const title=$("studyTitle")?.textContent||"",refs=$("passages")?.textContent||"";
+   const list=get("bibleStudyBookmarks",[]),key=title+"|"+refs;
+   const exists=list.some(x=>x.key===key);
+   const next=exists?list.filter(x=>x.key!==key):[{key,title,refs,date:new Date().toISOString()},...list];
+   set("bibleStudyBookmarks",next);
+   $("bookmarkPassage").textContent=exists?words("☆ Bookmark passage","☆ Goym ørindi"):words("★ Bookmarked","★ Goymt");
+   $("bookmarkPassage").setAttribute("aria-pressed",String(!exists));
+  });
+  $("openChapter").addEventListener("click",()=>{
+   const raw=$("passages")?.textContent||"",m=raw.match(/(?:^|·)\s*([1-3]?\s*[A-Za-z]+)\s+(\d+)(?::\d+)?/);
+   if(!m)return;
+   const book=Object.keys(window.bibleBookIds||{}).find(x=>x.toLowerCase()===m[1].trim().toLowerCase());
+   const id=book?window.bibleBookIds[book]:null;
+   if(id)window.open("https://www.bible.com/bible/111/"+id+"."+m[2]+".ESV","_blank","noopener");
+   else window.open("https://www.bible.com/search/bible?q="+encodeURIComponent(m[1]+" "+m[2]),"_blank","noopener");
+  });
+ }
+ // Automatically save study answers and reflections as the user types.
+ document.addEventListener("input",e=>{
+  const el=e.target;if(!el||!el.id)return;
+  if(["reflection","learnInput"].includes(el.id)&&window.currentStudy){
+   const prefix=el.id==="reflection"?"reflection:":"learned:";
+   localStorage.setItem(prefix+window.currentStudy.title,el.value);
+  }else if(el.classList?.contains("studyAnswer")&&window.currentStudy){
+   localStorage.setItem("autoAnswer:"+window.currentStudy.title+":"+el.id,el.value);
+  }else if(el.id==="verseQ1"||el.id==="verseQ2"){
+   localStorage.setItem("autoVerseAnswer:"+el.id,el.value);
+  }
+ });
+ // Restore previously typed study text when a study is opened.
+ const originalOpen=window.openStudy;
+ if(typeof originalOpen==="function")window.openStudy=function(s){
+  originalOpen(s);recordActivity();makeReadingTools();applyTextSize();
+  const reflection=localStorage.getItem("reflection:"+s.title),learned=localStorage.getItem("learned:"+s.title);
+  if(reflection!==null&&$("reflection"))$("reflection").value=reflection;
+  if(learned!==null&&$("learnInput"))$("learnInput").value=learned;
+  document.querySelectorAll(".studyAnswer").forEach(el=>{const v=localStorage.getItem("autoAnswer:"+s.title+":"+el.id);if(v!==null)el.value=v});
+  if(localStorage.getItem("bibleStudyFocusDefault")==="true"){$("focusToggle")?.click()}
+ };
+ const oldLanguage=window.setLanguage;
+ if(typeof oldLanguage==="function")window.setLanguage=function(next){oldLanguage(next);const langButton=$("proLanguage");if(langButton)langButton.textContent=words("Switch language","Skifta mál");renderWeek()};
+ // Clear focus mode when navigating back to another app section.
+ const oldPage=window.showPage;
+ if(typeof oldPage==="function")window.showPage=function(id){document.body.classList.remove("reading-focus");oldPage(id)};
+ document.addEventListener("click",e=>{const back=e.target.closest("#back");if(back)document.body.classList.remove("reading-focus")});
+ addWeekly();buildProSettings();applyTextSize();
+ document.body.classList.toggle("reduce-motion",localStorage.getItem("bibleStudyReducedMotion")==="true");
+})();
+</script>
 </body></html>
