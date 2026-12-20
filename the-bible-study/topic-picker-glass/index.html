@@ -238,6 +238,40 @@ textarea,input,select{background:rgba(4,12,24,.58)!important;color:#fff!importan
 .dashContinue{min-height:170px!important}
 .achievementFeature{background:linear-gradient(130deg,rgba(166,128,62,.25),rgba(255,255,255,.045))!important}
 @media(min-width:650px){body{max-width:1000px;margin:auto;padding-left:24px;padding-right:24px}.dashboardGrid{gap:16px}.panel{padding:26px!important}}
+
+/* Refined study screen + achievement collection */
+.achievementShelf{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:2px}
+.achievementBadge{min-width:0;padding:14px 12px 12px;border:1px solid var(--line,#303035);border-radius:16px;background:linear-gradient(145deg,#191a1e,#101114);display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden}
+.achievementBadge .badgeArt{font-size:25px;filter:grayscale(1);opacity:.55}
+.achievementBadge strong{font-size:13px;color:#f5f0e5;line-height:1.2}
+.achievementBadge small{font-size:11px;color:#aaa}
+.achievementBadge .badgeTrack{height:4px;border-radius:9px;background:#34343a;overflow:hidden;margin-top:5px}
+.achievementBadge .badgeTrack i{display:block;height:100%;background:linear-gradient(90deg,#9c7840,#f1d99e);border-radius:9px}
+.achievementBadge.earned{border-color:#a8874e;background:linear-gradient(145deg,rgba(170,132,68,.23),#171511)}
+.achievementBadge.earned .badgeArt{filter:none;opacity:1;text-shadow:0 0 18px #d7b56a66}
+.achievementBadge.earned small{color:#e5c77f}
+#study{padding-bottom:36px}
+#study>h2{font-size:clamp(34px,8vw,48px);line-height:1.06;letter-spacing:-1.3px;margin:12px 0}
+#study>p{font-size:15px;max-width:680px;color:#bfc0c5}
+#study #studyMeta{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 22px}
+#study .panel{border-radius:18px;padding:20px;border:1px solid #ffffff12;background:linear-gradient(145deg,#191a1e,#111216);box-shadow:0 12px 32px #0002;margin-bottom:14px}
+#study .section-title{margin:27px 2px 11px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#dfbd72}
+#study #passages{font-family:Georgia,'Times New Roman',serif;font-size:clamp(21px,5vw,28px);line-height:1.48;color:#f1e6cc}
+#study .panel strong,#study label{color:#e8cb8c}
+#study .studyQuestion{padding:16px 0;border-bottom:1px solid #ffffff16}
+#study .studyQuestion:last-child{border-bottom:0}
+#study textarea{min-height:100px;border-radius:12px}
+#study .back{margin-bottom:22px}
+@media(min-width:560px){.achievementShelf{grid-template-columns:repeat(5,minmax(0,1fr))}.achievementBadge{padding:16px 11px}.achievementBadge .badgeArt{font-size:28px}}
+
+
+/* Glass edition study details */
+#study .panel{background:linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.035))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 42px #0005!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+#study #passages{font-size:clamp(25px,6vw,34px)!important;color:#fff1d4!important}
+#study .section-title{letter-spacing:.18em!important}
+.achievementBadge{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.025))!important;border-color:#ffffff24!important;backdrop-filter:blur(16px)}
+.achievementBadge.earned{background:linear-gradient(145deg,rgba(192,151,76,.28),rgba(255,255,255,.045))!important;border-color:#c6a35d!important}
+
 </style></head>
 <body>
 <header class="appHeader"><div class="top"><div class="brand"><div class="mark">✳</div><div>THE BIBLE STUDY<small>GO DEEPER IN THE WORD</small></div></div><div class="topActions"><small id="topTag">Read · Reflect · Grow</small><button id="langFlag" class="langFlag" type="button" aria-label="Switch language">🇫🇴</button></div></div><section class="hero"><div class="eyebrow" id="eyebrow">A SPACE TO GROW IN SCRIPTURE</div><h1><span id="headlineA">Choose a topic.</span><br><em id="headlineB">Grow in faith.</em></h1><p id="heroIntro">Explore Bible passages, think deeply about what they mean, and discover how to live out God’s Word.</p></section></header>
@@ -249,6 +283,7 @@ textarea,input,select{background:rgba(4,12,24,.58)!important;color:#fff!importan
  <div class="dashStats"><div class="dashStat"><span class="dashIcon">🔥</span><small id="streakLabel">DAILY STREAK</small><strong><span id="streakCount">0</span> <i id="streakDays">days</i></strong><p id="streakHint">Come back each day to build your streak.</p></div><div class="dashStat"><span class="dashIcon">📖</span><small id="progressLabel">YOUR PROGRESS</small><strong id="progressCount">0</strong><p id="progressHint">Studies completed</p></div></div>
  <button class="dashFeature explainFeature" id="explainSimple" type="button"><span class="featureIcon">✦</span><span><small id="explainEyebrow">UNDERSTAND THE BIBLE</small><strong id="explainTitle">Explain it simply</strong><span id="explainSub">What does this mean? Get a clear, simple explanation.</span></span><b>→</b></button>
  <div class="dashFeature achievementFeature"><span class="featureIcon">🏆</span><span><small id="achievementEyebrow">YOUR ACHIEVEMENTS</small><strong id="achievementTitle">Bible Pro</strong><span id="achievementSub">Reach a 30-day streak to unlock this badge.</span></span><span class="achievementLock" id="achievementStatus">30 🔒</span></div>
+ <div class="achievementShelf" id="achievementShelf" aria-live="polite"></div>
 </div>
 <div class="section-title" id="chooseLabel">What would you like to study?</div>
 <input id="search" class="search" placeholder="Search a topic… e.g. forgiveness" autocomplete="off">
@@ -347,7 +382,7 @@ function feedbackText(result,fo,guide){let line=result.score>=8?(fo?"Perfekt! T�
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dayDiff(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000)}
 function markStudyComplete(s){const today=todayKey(),last=localStorage.getItem("bibleBuddyLastComplete"),old=Number(localStorage.getItem("bibleBuddyStreak")||0);let streak=last===today?old:last&&dayDiff(last,today)===1?old+1:1;localStorage.setItem("bibleBuddyLastComplete",today);localStorage.setItem("bibleBuddyStreak",String(streak));const done=JSON.parse(localStorage.getItem("bibleBuddyCompleted")||"[]");if(!done.includes(s.title))done.push(s.title);localStorage.setItem("bibleBuddyCompleted",JSON.stringify(done));renderDashboard()}
-function renderDashboard(){const done=JSON.parse(localStorage.getItem("bibleBuddyCompleted")||"[]"),streak=Number(localStorage.getItem("bibleBuddyStreak")||0),last=localStorage.getItem("lastStudyTitle"),s=studies.find(x=>x.title===last)||studies.find(x=>x.title==="Following Jesus")||studies[0];$("continueTitle").textContent=s?localStudy(s).title:(lang==="fo"?"Vel eitt evni":"Choose a topic");$("continueSub").textContent=lang==="fo"?"Opna tín seinasta bíbliulestur":"Open your last Bible study";$("streakCount").textContent=streak;$("progressCount").textContent=done.length;const unlocked=streak>=30;const card=document.querySelector(".achievementFeature");card.classList.toggle("unlocked",unlocked);$("achievementStatus").textContent=unlocked?(lang==="fo"?"✓ VUNNIÐ":"✓ UNLOCKED"):"30 🔒";$("achievementSub").textContent=unlocked?(lang==="fo"?"Tú ert Bible Pro! Gott avrik!":"You are Bible Pro! Amazing achievement!"):(lang==="fo"?"Ná 30 daga samanhangandi runu fyri at vinna heiðursmerkið.": "Reach a 30-day streak to unlock this badge.") }
+function renderDashboard(){const done=JSON.parse(localStorage.getItem("bibleBuddyCompleted")||"[]"),streak=Number(localStorage.getItem("bibleBuddyStreak")||0),last=localStorage.getItem("lastStudyTitle"),s=studies.find(x=>x.title===last)||studies.find(x=>x.title==="Following Jesus")||studies[0];$("continueTitle").textContent=s?localStudy(s).title:(lang==="fo"?"Vel eitt evni":"Choose a topic");$("continueSub").textContent=lang==="fo"?"Opna tín seinasta bíbliulestur":"Open your last Bible study";$("streakCount").textContent=streak;$("progressCount").textContent=done.length;const unlocked=streak>=30;const card=document.querySelector(".achievementFeature");card.classList.toggle("unlocked",unlocked);$("achievementStatus").textContent=unlocked?(lang==="fo"?"✓ VUNNIÐ":"✓ UNLOCKED"):"30 🔒";$("achievementSub").textContent=unlocked?(lang==="fo"?"Tú ert Bible Pro! Gott avrik!":"You are Bible Pro! Amazing achievement!"):(lang==="fo"?"Ná 30 daga samanhangandi runu fyri at vinna heiðursmerkið.": "Reach a 30-day streak to unlock this badge.");const badges=[{icon:"🌱",en:"First Steps",fo:"Fyrstu fet",need:1,value:done.length},{icon:"📖",en:"Word Seeker",fo:"Orðaleitari",need:5,value:done.length},{icon:"✨",en:"Growing in Faith",fo:"Veksur í trúgv",need:10,value:done.length},{icon:"🔥",en:"7-Day Faithful",fo:"7 dagar trúføst",need:7,value:streak},{icon:"👑",en:"Bible Pro",fo:"Bíbliu meistari",need:30,value:streak}];$("achievementShelf").innerHTML=badges.map(b=>{const yes=b.value>=b.need,pct=Math.min(100,Math.round(b.value/b.need*100));return `<div class="achievementBadge ${yes?"earned":""}"><span class="badgeArt">${b.icon}</span><strong>${lang==="fo"?b.fo:b.en}</strong><small>${yes?(lang==="fo"?"Vunnið":"Unlocked"):(lang==="fo"?`${Math.min(b.value,b.need)} av ${b.need}`:`${Math.min(b.value,b.need)} of ${b.need}`)}</small><span class="badgeTrack"><i style="width:${pct}%"></i></span></div>`}).join("") }
 function openStudy(s){
  currentStudy=s;localStorage.setItem("lastStudyTitle",s.title);renderDashboard();$("home").classList.add("hidden");$("ideaDetail").classList.remove("active");document.querySelectorAll(".extraPage").forEach(p=>p.classList.remove("active"));$("study").classList.remove("hidden");
  const v=studyForLanguage(s),fo=lang==="fo";$("back").textContent=T("back");$("studyTitle").textContent=v.title;$("studyIntro").textContent=v.intro;$("studyMeta").innerHTML='<span class="pill">'+s.time+'</span><span class="pill">'+v.tag+'</span>';if(fo){$("passages").innerHTML=s.passages.map(p=>{const url=passageBibleUrl(p),label=localizedPassages({passages:[p]});return url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+safeVerseHtml(label)+' · Les á føroyskum</a>':safeVerseHtml(label)}).join(" · ")}else $("passages").textContent=localizedPassages(s);
