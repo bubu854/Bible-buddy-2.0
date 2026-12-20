@@ -222,7 +222,14 @@ textarea,.ideaDetail input,.ideaDetail textarea,select{background:#101923!import
 /* Translucent glass treatment */
 .panel,.ideaCard,.ideaDetail .detailBlock,.topic,.dashStat,.dashFeature,.dashContinue,.achievementBadge{background:linear-gradient(135deg,rgba(255,255,255,.115),rgba(255,255,255,.035))!important;border-color:rgba(206,222,236,.2)!important;backdrop-filter:blur(20px) saturate(145%)!important;-webkit-backdrop-filter:blur(20px) saturate(145%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 35px rgba(0,0,0,.2)!important}
 .topic:hover,.topic:focus-visible{background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.06))!important}.topic .emoji{background:rgba(224,210,171,.13)!important;border:1px solid rgba(224,210,171,.18)!important}
- .topicProgressRing{width:43px;height:43px;flex:0 0 43px;position:relative;display:grid;place-items:center;margin-left:auto}.topicProgressRing svg{width:43px;height:43px;transform:rotate(-90deg)}.topicProgressRing circle{fill:none;stroke:rgba(150,150,150,.24);stroke-width:3}.topicProgressRing .progressArc{stroke:#c9a66b;stroke-linecap:round;transition:stroke-dashoffset .35s}.topicProgressRing span{position:absolute;font-size:9px;font-weight:750}.topicProgressRing.complete span{font-size:15px;color:#c9a66b}</style></head>
+ .topicProgressRing{width:43px;height:43px;flex:0 0 43px;position:relative;display:grid;place-items:center;margin-left:auto}.topicProgressRing svg{width:43px;height:43px;transform:rotate(-90deg)}.topicProgressRing circle{fill:none;stroke:rgba(150,150,150,.24);stroke-width:3}.topicProgressRing .progressArc{stroke:#c9a66b;stroke-linecap:round;transition:stroke-dashoffset .35s}.topicProgressRing span{position:absolute;font-size:9px;font-weight:750}.topicProgressRing.complete span{font-size:15px;color:#c9a66b}</style>
+<style id="professionalFeatureStyles">
+.theme-dark{background:#101412!important;color:#f1f4ef!important}.theme-dark .appHeader,.theme-dark .panel,.theme-dark .ideaCard,.theme-dark .topic,.theme-dark .detailBlock,.theme-dark .bottomNav{background:#171e19!important;color:#f1f4ef!important;border-color:#303d34!important}.theme-dark h1,.theme-dark h2,.theme-dark .topic strong,.theme-dark .panel strong,.theme-dark .section-title,.theme-dark .ideaCard h3{color:#e5c987!important}.theme-dark p,.theme-dark .sub,.theme-dark .note{color:#c0c9c1!important}.theme-dark .hero{background:#202b23!important;border-color:#344438!important}.theme-dark .secondary,.theme-dark textarea,.theme-dark input{background:#202a23!important;color:#f1f4ef!important;border-color:#435447!important}.theme-dark .navBtn{color:#aab8ac!important}.theme-dark .navBtn.active{color:#e5c987!important}
+.theme-sand{background:#f4eee4!important}.theme-sand .hero{background:#eee3d2!important}.theme-sand .topic,.theme-sand .panel,.theme-sand .ideaCard{background:#fffaf2!important;border-color:#e8dccb!important}
+.theme-forest{background:#eaf1e9!important}.theme-forest .hero{background:#dce9dc!important}.theme-forest .topic,.theme-forest .panel,.theme-forest .ideaCard{background:#fafff9!important;border-color:#d3e2d3!important}
+.themeChoice{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin:8px 0;border:1px solid #e4e9e4;border-radius:12px;background:#fff;color:#263b30;text-align:left;font:650 14px -apple-system,BlinkMacSystemFont,sans-serif}.themeChoice[aria-pressed=true]{border:2px solid #47775a;background:#f3f8f3}.themeSwatch{width:34px;height:34px;border-radius:10px;flex:none;border:1px solid #ddd}.planCard{background:#fff;border:1px solid #e8ece8;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #1f342908}.planTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.planCard h3{margin:0;color:#244b3b;font-size:18px}.planMeta{font-size:12px;color:#7c887f;margin:5px 0 12px}.planTrack{height:7px;background:#edf1ed;border-radius:9px;overflow:hidden}.planTrack span{height:100%;display:block;background:#5f8c69;border-radius:9px}.planDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}.planDay{padding:8px 2px;border:1px solid #e2e9e2;border-radius:8px;background:#f8faf8;color:#526456;font-size:11px;text-align:center}.planDay.done{background:#e8f2e8;border-color:#8eae91;color:#315d3b}.completedHero{background:linear-gradient(140deg,#244b3b,#183528);color:#fff;border-radius:18px;padding:25px;margin:15px 0}.completedHero h2{color:#fff;margin:8px 0}.completedHero p{color:#e2eee4}.completedMark{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e4c77f;color:#244b3b;font-size:30px;font-weight:900}.completeActions{display:grid;gap:9px;margin-top:16px}
+</style>
+</head>
 <body>
 <header class="appHeader"><div class="top"><div class="brand"><div class="mark">✳</div><div>THE BIBLE STUDY<small>GO DEEPER IN THE WORD</small></div></div><div class="topActions"><small id="topTag">Read · Reflect · Grow</small><button id="langFlag" class="langFlag" type="button" aria-label="Switch language">🇫🇴</button></div></div><section class="hero"><div class="eyebrow" id="eyebrow">A SPACE TO GROW IN SCRIPTURE</div><h1><span id="headlineA">Choose a topic.</span><br><em id="headlineB">Grow in faith.</em></h1><p id="heroIntro">Explore Bible passages, think deeply about what they mean, and discover how to live out God’s Word.</p></section></header>
 <main>
@@ -547,4 +554,68 @@ $("saveLearn").addEventListener("click",()=>{if(!currentStudy)return;localStorag
 $("quizNext").addEventListener("click",()=>{if(currentStudy){quizIndex++;drawQuiz(currentStudy)}});
 $("customBtn").addEventListener("click",()=>{const q=$("custom").value.trim().toLowerCase();if(!q){$("custom").focus();return}const s=studies.find(x=>(x.title+" "+x.tag+" "+x.intro).toLowerCase().includes(q))||studies.find(x=>x.title.toLowerCase().includes(q.split(/\s+/)[0]));if(s)openStudy(s);else alert(T("noStudy"))});
 renderTopics();renderDashboard();setLanguage(lang);
-</script></body></html>
+</script>
+<script>
+(function(){
+ const $id=id=>document.getElementById(id);
+ const plans=[
+  {id:"7day",title:"7 Days with Jesus",fo:"7 dagar við Jesusi",desc:"A short plan to get to know Jesus through the Gospels.",foDesc:"Ein stuttur lestrarætlanur um Jesus í evangeliunum.",days:["Mark 1","Mark 2","Mark 4","Luke 5","Luke 8","John 10","John 15"]},
+  {id:"prayer",title:"Growing in Prayer",fo:"At vaksa í bøn",desc:"Learn from Bible passages about talking with God.",foDesc:"Lær av bíbliuørindum um at tosa við Gud.",days:["Matthew 6","Psalm 23","Psalm 46","Luke 11","Philippians 4","1 Thessalonians 5","James 5"]},
+  {id:"30day",title:"30-Day Bible Foundations",fo:"30 dagar við grundarlagnum í Bíbliuni",desc:"Build a steady habit with key passages from across the Bible.",foDesc:"Bygg ein góðan vana við týðandi ørindum úr Bíbliuni.",days:["Genesis 1","Genesis 3","Exodus 3","Psalm 1","Psalm 51","Isaiah 53","Matthew 5","Matthew 6","Matthew 7","Mark 1","Luke 15","John 1","John 3","John 10","John 15","Acts 2","Romans 5","Romans 8","Romans 12","1 Corinthians 13","Galatians 5","Ephesians 2","Ephesians 6","Philippians 2","Philippians 4","Colossians 3","Hebrews 11","James 1","1 Peter 5","Revelation 21"]}
+ ];
+ function readDone(id){try{return JSON.parse(localStorage.getItem("studyPlan:"+id)||"[]")}catch(_){return []}}
+ function renderPlans(){
+  const host=$id("studyPlansList");if(!host)return;
+  host.innerHTML=plans.map(p=>{const done=readDone(p.id),pct=Math.round(done.length/p.days.length*100),title=lang==="fo"?p.fo:p.title,desc=lang==="fo"?p.foDesc:p.desc;
+   return '<article class="planCard"><div class="planTop"><div><h3>'+title+'</h3><div class="planMeta">'+p.days.length+' '+(lang==="fo"?"lestrar":"readings")+' · '+pct+'%</div></div><span class="pill">'+(pct===100?"✓ "+(lang==="fo"?"Liðugt":"Completed"):(lang==="fo"?"Lestrarætlanur":"Reading plan"))+'</span></div><p>'+desc+'</p><div class="planTrack"><span style="width:'+pct+'%"></span></div><div class="planDays">'+p.days.map((d,i)=>'<button class="planDay '+(done.includes(i)?"done":"")+'" data-plan="'+p.id+'" data-day="'+i+'" type="button" aria-pressed="'+done.includes(i)+'"><b>'+(done.includes(i)?"✓":i+1)+'</b><br>'+d+'</button>').join("")+'</div><p class="note">'+(lang==="fo"?"Trýst á ein dag, tá tú hevur lisið hann.":"Tap a day when you have finished reading it.")+'</p></article>'
+  }).join("");
+ }
+ function applyTheme(theme){
+  document.body.classList.remove("theme-dark","theme-sand","theme-forest");
+  if(theme!=="light")document.body.classList.add("theme-"+theme);
+  localStorage.setItem("bibleStudyTheme",theme);
+  document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme)));
+ }
+ function buildSettings(){
+  const page=$id("settingsPage");if(!page||$id("themeSettings"))return;
+  const section=document.createElement("section");section.id="themeSettings";section.className="panel";
+  section.innerHTML='<h3>'+(lang==="fo"?"Útsjónd":"Appearance")+'</h3><p class="note">'+(lang==="fo"?"Vel eitt snið til appuna.":"Choose a look for the app.")+'</p>'+
+   [{id:"light",name:"Clean light",fo:"Ljóst",color:"#ffffff"},{id:"forest",name:"Soft forest",fo:"Grønt",color:"#dce9dc"},{id:"sand",name:"Warm sand",fo:"Sandlitt",color:"#eee3d2"},{id:"dark",name:"Midnight",fo:"Myrkt",color:"#171e19"}].map(t=>'<button class="themeChoice" data-theme-choice="'+t.id+'" type="button"><span class="themeSwatch" style="background:'+t.color+'"></span><span>'+ (lang==="fo"?t.fo:t.name)+'</span></button>').join("");
+  page.appendChild(section);
+  const note=document.createElement("p");note.className="note";note.textContent=lang==="fo"?"Sniðið verður goymt á hesum tólinum.":"Your theme choice is saved on this device.";page.appendChild(note);
+  applyTheme(localStorage.getItem("bibleStudyTheme")||"light");
+ }
+ function buildPlans(){
+  const page=document.createElement("section");page.id="studyPlansPage";page.className="extraPage";
+  page.innerHTML='<div class="section-title">'+(lang==="fo"?"LESIÆTLANIR":"STUDY PLANS")+'</div><h2>'+(lang==="fo"?"Les Bíbliuna stig fyri stig":"Build a steady reading habit")+'</h2><p class="sub">'+(lang==="fo"?"Vel eina ætlan og merk dagarnar, tá tú hevur lisið.":"Choose a plan and tick off each reading as you go. Your progress is saved on this device.")+'</p><div id="studyPlansList"></div>';
+  $id("settingsPage").parentNode.insertBefore(page,$id("settingsPage"));
+  renderPlans();
+ }
+ function addNav(){
+  const nav=$id("bottomNav");if(!nav||nav.querySelector('[data-page="studyPlansPage"]'))return;
+  const b=document.createElement("button");b.className="navBtn";b.type="button";b.dataset.page="studyPlansPage";b.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11M9 8h6M9 11h6"/></svg><span>'+(lang==="fo"?"Lesiætlanir":"Plans")+'</span>';nav.appendChild(b);
+  nav.style.gridTemplateColumns="repeat(4,minmax(0,1fr))";
+ }
+ document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-theme-choice]");if(t){applyTheme(t.dataset.themeChoice);return}
+  const d=e.target.closest("[data-plan][data-day]");if(d){const id=d.dataset.plan,n=Number(d.dataset.day),done=readDone(id),i=done.indexOf(n);if(i>=0)done.splice(i,1);else done.push(n);localStorage.setItem("studyPlan:"+id,JSON.stringify(done));renderPlans();return}
+ });
+ const observer=new MutationObserver(()=>{
+  const result=$id("topicScore")?.querySelector(".topicScoreResult");
+  if(!result||result.dataset.completedScreen)return;
+  result.dataset.completedScreen="yes";
+  const score=result.querySelector(".scoreNumber")?.textContent||"";
+  const title=$id("studyTitle")?.textContent||"";
+  const fo=lang==="fo";
+  $id("topicScore").innerHTML='<div class="completedHero"><div class="completedMark">✓</div><div class="eyebrow" style="color:#e4c77f;margin-top:14px">'+(fo?"BÍBLIULESTUR LIDNUR":"STUDY COMPLETED")+'</div><h2>'+(fo?"Gott arbeiði!":"Well done!")+'</h2><p>'+(fo?"Tú hevur gjøgnumført":"You completed")+' <b>'+title+'</b>.</p><div style="font-size:34px;font-weight:850">'+score+'</div><p>'+(fo?"Títt svar er partur av tínum læringartilgongd.":"Your reflection is part of your learning journey.")+'</p><div class="completeActions"><button class="primary" type="button" id="completedPlans">'+(fo?"Sí lesiætlanir":"Explore study plans")+'</button><button class="secondary" type="button" id="completedHome">'+(fo?"Aftur til evnini":"Back to topics")+'</button></div></div>';
+  $id("completedPlans").onclick=()=>showPage("studyPlansPage");$id("completedHome").onclick=()=>showPage("home");
+ });
+ const target=$id("topicScore");if(target)observer.observe(target,{childList:true,subtree:true});
+ const oldSetLanguage=window.setLanguage;
+ if(typeof oldSetLanguage==="function")window.setLanguage=function(next){oldSetLanguage(next);const label=$id("navPlansLabel");const planNav=$id("bottomNav")?.querySelector('[data-page="studyPlansPage"] span');if(planNav)planNav.textContent=lang==="fo"?"Lesiætlanir":"Plans";const title=$id("themeSettings")?.querySelector("h3");if(title)title.textContent=lang==="fo"?"Útsjónd":"Appearance";renderPlans();};
+ const oldShowPage=window.showPage;
+ if(typeof oldShowPage==="function")window.showPage=function(id){oldShowPage(id);if(id==="studyPlansPage")renderPlans();};
+ buildSettings();buildPlans();addNav();
+})();
+</script>
+</body></html>
