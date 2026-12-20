@@ -210,6 +210,34 @@ main{max-width:900px;padding:0 18px 35px}.dailyVerse{position:relative;overflow:
 #study .primary{padding:13px 19px;letter-spacing:.02em}
 #study .topicScoreResult .scoreNumber{color:#f0d99e}
 
+
+/* DISTINCT GLASS EDITION — full app redesign */
+:root{--bg:#080d18;--surface:rgba(20,31,49,.58);--gold:#e8c77d;--muted:#a9b8cb}
+html{background:#080d18}
+body{background:radial-gradient(ellipse at 50% -12%,#334b6d 0%,#111d30 38%,#080d18 78%)!important;color:#f5f1e8!important;padding-bottom:112px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(135deg,rgba(255,255,255,.035),transparent 40%),radial-gradient(circle at 85% 35%,rgba(111,151,193,.12),transparent 32%)}
+header,.hero,.topHero,.homeHero{border:1px solid rgba(255,255,255,.18)!important;border-radius:28px!important;overflow:hidden;box-shadow:0 24px 70px #0008!important}
+.brand{color:#e8c77d!important;letter-spacing:.24em!important;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif!important;font-weight:500!important;letter-spacing:-.035em}
+.panel,.topic,.topicCard,.dashStats,.dashFeature,.dashContinue,.dashStat,.card,.studyQuestion{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035))!important;border:1px solid rgba(210,226,247,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 42px rgba(0,0,0,.24)!important;backdrop-filter:blur(22px) saturate(145%)!important;-webkit-backdrop-filter:blur(22px) saturate(145%)!important;border-radius:20px!important}
+button{border-radius:14px!important}
+button.primary,.primary{background:linear-gradient(110deg,#f0d89d,#c49a53)!important;color:#101827!important;border:0!important;box-shadow:0 8px 24px #d5ae6030!important}
+button.secondary,.secondary{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#f4e8cc!important}
+textarea,input,select{background:rgba(4,12,24,.58)!important;color:#fff!important;border:1px solid rgba(207,224,246,.22)!important;border-radius:14px!important}
+.section-title{color:#e8c77d!important;letter-spacing:.18em!important;text-transform:uppercase}
+.bottomNav{background:rgba(9,17,30,.68)!important;border:1px solid rgba(222,235,255,.2)!important;box-shadow:0 12px 44px #0009!important;backdrop-filter:blur(28px) saturate(160%)!important;-webkit-backdrop-filter:blur(28px) saturate(160%)!important;border-radius:24px!important}
+#study{position:relative}
+#study>h2{font-size:clamp(38px,10vw,58px)!important;line-height:1.02!important;max-width:680px}
+#study>p{color:#c4d0df}
+#study .panel{padding:22px!important}
+#study #passages{font-family:Georgia,'Times New Roman',serif!important;font-size:clamp(24px,6vw,32px)!important;line-height:1.42!important;color:#f7ecd2}
+#study .panel strong{color:#f0d79d}
+#study .studyQuestion{border-bottom:1px solid rgba(255,255,255,.13)!important}
+#study .studyQuestion textarea{min-height:92px}
+#study .back{background:rgba(255,255,255,.09)!important;border:1px solid #ffffff30!important;color:#f7e8c4!important}
+.dashContinue{min-height:170px!important}
+.achievementFeature{background:linear-gradient(130deg,rgba(166,128,62,.25),rgba(255,255,255,.045))!important}
+@media(min-width:650px){body{max-width:1000px;margin:auto;padding-left:24px;padding-right:24px}.dashboardGrid{gap:16px}.panel{padding:26px!important}}
 </style></head>
 <body>
 <header class="appHeader"><div class="top"><div class="brand"><div class="mark">✳</div><div>THE BIBLE STUDY<small>GO DEEPER IN THE WORD</small></div></div><div class="topActions"><small id="topTag">Read · Reflect · Grow</small><button id="langFlag" class="langFlag" type="button" aria-label="Switch language">🇫🇴</button></div></div><section class="hero"><div class="eyebrow" id="eyebrow">A SPACE TO GROW IN SCRIPTURE</div><h1><span id="headlineA">Choose a topic.</span><br><em id="headlineB">Grow in faith.</em></h1><p id="heroIntro">Explore Bible passages, think deeply about what they mean, and discover how to live out God’s Word.</p></section></header>
