@@ -774,7 +774,7 @@ body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);b
   wrap.innerHTML=
    '<section class="settingsGroup"><h3>'+words("Appearance","Útsjónd")+'</h3><p>'+words("Choose a theme for your reading space.","Vel eitt snið til tín lestrarstað.")+'</p><div class="settingsControl"><span>'+words("Theme","Snið")+'</span><select id="proTheme"><option value="light">Clean light</option><option value="forest">Soft forest</option><option value="sand">Warm sand</option><option value="dark">Midnight</option></select></div><div class="settingsControl"><span>'+words("Language","Mál")+'</span><button class="secondary" id="proLanguage" type="button">'+words("Switch language","Skifta mál")+'</button></div></section>'+
    '<section class="settingsGroup"><h3>'+words("Reading preferences","Lestrarstillingar")+'</h3><p>'+words("Make Bible reading comfortable.","Ger bíbliulesturin lagaligan.")+'</p><div class="settingsControl"><label for="proTextSize">'+words("Text size","Tekststødd")+'</label><input id="proTextSize" type="range" min="14" max="25" value="17"></div><div class="settingsControl"><label for="proFocusDefault">'+words("Open reading in focus mode","Opna lestur í friðarligum lesihátti")+'</label><input id="proFocusDefault" type="checkbox"></div><div class="settingsControl"><label for="proReducedMotion">'+words("Reduce animations","Minka um rørslur")+'</label><input id="proReducedMotion" type="checkbox"></div></section>'+
-   '<section class="settingsGroup"><h3>'+words("Reminders & sound","Áminningar og ljóð")+'</h3><p>'+words("These preferences are saved on this device. Browser reminders depend on device and browser support.","Hesar stillingar verða goymdar á hesum tólinum. Áminningar eru treytaðar av kaganum og tólinum.")+'</p><div class="settingsControl"><label for="proReminders">'+words("Allow study reminders","Loyva lestrar-áminningum")+'</label><input id="proReminders" type="checkbox"></div><div class="settingsControl"><label for="proSound">'+words("Interface sounds","Ljóð í appini")+'</label><input id="proSound" type="checkbox"></div></section>'+
+   '<section class="settingsGroup"><h3>'+words("Reminders & sound","Áminningar og ljóð")+'</h3><p>'+words("These preferences are saved on this device. Browser reminders depend on device and browser support.","Hesar stillingar verða goymdar á hesum tólinum. Áminningar eru treytaðar av kaganum og tólinum.")+'</p><div class="settingsControl"><label for="proReminders">'+words("Allow study reminders","Loyva lestrar-áminningum")+'</label><input id="proReminders" type="checkbox"></div><div class="settingsControl"><label for="studyReminderTime">Study time</label><input id="studyReminderTime" type="time" value="18:00"></div><div class="settingsControl"><span>Schedule</span><span>Every day</span></div><button class="secondary" id="saveStudyReminder" type="button">Save study time</button><p class="note" id="reminderStatus">Notifications can appear while this app is open. Keep the app open for the scheduled reminder.</p><div class="settingsControl"><label for="proSound">'+words("Interface sounds","Ljóð í appini")+'</label><input id="proSound" type="checkbox"></div></section>'+
    '<p class="note">'+words("Your preferences and study data stay in this browser on this device.","Tínar stillingar og lestrarupplýsingar verða verandi í hesum kaga á hesum tólinum.")+'</p>';
   page.appendChild(wrap);
   $("proTheme").value=localStorage.getItem("bibleStudyTheme")||"light";
@@ -782,6 +782,7 @@ body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);b
   $("proFocusDefault").checked=localStorage.getItem("bibleStudyFocusDefault")==="true";
   $("proReducedMotion").checked=localStorage.getItem("bibleStudyReducedMotion")==="true";
   $("proReminders").checked=localStorage.getItem("bibleStudyReminders")==="true";
+  $("studyReminderTime").value=localStorage.getItem("bibleStudyReminderTime")||"18:00";
   $("proSound").checked=localStorage.getItem("bibleStudySound")==="true";
   $("proTheme").addEventListener("change",e=>{const b=document.querySelector('[data-theme-choice="'+e.target.value+'"]');if(b)b.click();else{localStorage.setItem("bibleStudyTheme",e.target.value);document.body.classList.toggle("theme-dark",e.target.value==="dark")}});
   $("proLanguage").addEventListener("click",()=>{if(typeof window.setLanguage==="function")window.setLanguage(fo()?"en":"fo")});
@@ -792,6 +793,15 @@ body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);b
    if(e.target.checked&&"Notification" in window&&Notification.permission==="default"){try{const permission=await Notification.requestPermission();if(permission!=="granted")e.target.checked=false}catch(_){e.target.checked=false}}
    if(e.target.checked&&!("Notification" in window)){e.target.checked=false;alert(words("This browser does not support notifications.","Hesin kagin stuðlar ikki fráboðanum."))}
    localStorage.setItem("bibleStudyReminders",String(e.target.checked));
+   $("reminderStatus").textContent=e.target.checked?"Notifications enabled. Save your preferred study time below.":"Study reminders are turned off.";
+  });
+  $("saveStudyReminder").addEventListener("click",async()=>{
+   if(!("Notification" in window)){alert("This browser does not support notifications.");return;}
+   if(Notification.permission!=="granted"){const permission=await Notification.requestPermission();if(permission!=="granted"){alert("Please allow notifications in your browser settings.");return;}}
+   const time=$("studyReminderTime").value;if(!time){alert("Choose a study time first.");return;}
+   localStorage.setItem("bibleStudyReminderTime",time);localStorage.setItem("bibleStudyReminders","true");$("proReminders").checked=true;
+   $("reminderStatus").textContent="Your daily study reminder is set for "+time+". Keep the app open so it can notify you.";
+   checkStudyReminder();
   });
   $("proSound").addEventListener("change",e=>localStorage.setItem("bibleStudySound",String(e.target.checked)));
  }
@@ -850,6 +860,15 @@ body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);b
  const oldPage=window.showPage;
  if(typeof oldPage==="function")window.showPage=function(id){document.body.classList.remove("reading-focus");oldPage(id)};
  document.addEventListener("click",e=>{const back=e.target.closest("#back");if(back)document.body.classList.remove("reading-focus")});
+
+ function checkStudyReminder(){
+  if(localStorage.getItem("bibleStudyReminders")!=="true"||!("Notification" in window)||Notification.permission!=="granted")return;
+  const time=localStorage.getItem("bibleStudyReminderTime")||"18:00";const now=new Date();const target=time.split(":").map(Number);
+  if(now.getHours()!==target[0]||now.getMinutes()!==target[1])return;
+  const day=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();if(localStorage.getItem("bibleStudyReminderLastDay")===day)return;
+  try{new Notification("Time for Bible study",{body:"Take a few minutes to read, reflect and grow in faith.",tag:"daily-bible-study"});localStorage.setItem("bibleStudyReminderLastDay",day)}catch(_){ }
+ }
+ setInterval(checkStudyReminder,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkStudyReminder()});
  addWeekly();buildProSettings();applyTextSize();
  document.body.classList.toggle("reduce-motion",localStorage.getItem("bibleStudyReducedMotion")==="true");
 })();
