@@ -969,9 +969,11 @@ body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);b
 })();
 </script>
 
-<style id="fourItemBottomNavigation">
-#bottomNav{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:column!important}
-#bottomNav .navBtn{min-width:0;width:100%;white-space:nowrap;padding-left:2px;padding-right:2px}
-#bottomNav .navBtn span{font-size:10px}
+
+<style id="forceSingleRowNavigation">
+#bottomNav{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:space-between!important;gap:2px!important;overflow:hidden!important}
+#bottomNav>.navBtn{display:flex!important;flex:1 1 0!important;width:25%!important;max-width:25%!important;min-width:0!important;margin:0!important;padding:5px 0!important;white-space:nowrap!important}
+#bottomNav>.navBtn span{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;font-size:10px!important}
+#bottomNav>.navBtn svg{flex:0 0 22px!important}
 </style>
 </body></html>
