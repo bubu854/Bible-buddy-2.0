@@ -995,4 +995,38 @@ backdrop-filter:blur(26px) saturate(165%)!important;-webkit-backdrop-filter:blur
 .navBtn.active{background:rgba(231,213,171,.16)!important}
 @media(prefers-reduced-transparency:reduce){.panel,.ideaCard,.ideaDetail .detailBlock,.topic,.dashStat,.dashFeature,.dashContinue,.achievementBadge,.bottomNav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#202b38!important}}
 </style>
+
+<style id="nativeIOSFinish">
+/* iPhone-native visual treatment */
+:root{color-scheme:dark;--ios-blue:#8dbdff;--ios-gold:#e8cf98;--ios-bg:#080d15;--ios-glass:rgba(31,43,58,.58)}
+html{min-height:100%;-webkit-text-size-adjust:100%;scroll-padding-top:24px;overscroll-behavior-y:contain}
+body{min-height:100svh;padding-top:env(safe-area-inset-top);padding-bottom:calc(108px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",sans-serif!important;letter-spacing:-.015em;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+button,a,input,textarea,select{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif!important;-webkit-tap-highlight-color:transparent}
+button,.topic,.navBtn,.primary,.secondary{touch-action:manipulation}
+button{ -webkit-appearance:none;appearance:none}
+input,textarea,select{font-size:16px!important;border-radius:15px!important}
+.appHeader{padding-top:calc(12px + env(safe-area-inset-top))!important}
+.top{border-bottom-color:rgba(255,255,255,.12)!important}
+.mark{border-radius:14px!important;background:linear-gradient(145deg,#e8d4a7,#a98a50)!important;color:#171b20!important;box-shadow:0 5px 18px #0005}
+h1,h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif!important;letter-spacing:-.045em!important}
+.panel,.topic,.ideaCard,.featureCard,.dashFeature,.dashContinue,.hero,.dailyVerse,.achievementBadge,.gameMode,.gamePlayer,.wordStudy{border-radius:22px!important}
+.primary,.secondary{min-height:48px;border-radius:16px!important;font-size:16px!important;letter-spacing:-.02em!important;text-transform:none!important}
+.primary{background:linear-gradient(145deg,#f0dcae,#c6a66c)!important;color:#171a20!important}
+.secondary{background:rgba(255,255,255,.09)!important;color:#f7f4ed!important;border:1px solid rgba(255,255,255,.17)!important}
+.topic{border-radius:20px!important;min-height:112px}
+.topic:active,.primary:active,.secondary:active,.navBtn:active{transform:scale(.975)!important;filter:brightness(1.12)}
+#bottomNav,.bottomNav{position:fixed!important;z-index:999!important;left:12px!important;right:12px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:700px!important;margin:0 auto!important;padding:8px 7px!important;min-height:68px!important;border-radius:24px!important;background:rgba(24,34,47,.78)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 12px 42px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.18)!important;backdrop-filter:blur(34px) saturate(190%)!important;-webkit-backdrop-filter:blur(34px) saturate(190%)!important}
+#bottomNav>.navBtn{flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:52px!important;border:0!important;border-radius:17px!important;background:transparent!important;color:rgba(245,246,250,.68)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:5px 2px!important}
+#bottomNav>.navBtn span{font-size:10px!important;font-weight:650!important;letter-spacing:0!important;line-height:1.15!important;overflow:visible!important}
+#bottomNav>.navBtn svg{width:21px!important;height:21px!important;flex:0 0 21px!important}
+#bottomNav>.navBtn.active{background:rgba(231,210,164,.17)!important;color:#f0d9a5!important;border:1px solid rgba(231,210,164,.15)!important;box-shadow:none!important}
+.back{min-height:42px;padding:8px 12px 12px 0!important}
+#bibleText{padding-bottom:12px}
+.bibleVerse{border-radius:17px!important;padding:15px!important;margin:10px 0!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.1)!important}
+.bibleVerse.highlighted{background:rgba(231,197,111,.19)!important;border-color:rgba(231,197,111,.5)!important}
+:focus-visible{outline:2px solid #a9caff!important;outline-offset:3px}
+@media(max-width:390px){#bottomNav,.bottomNav{left:8px!important;right:8px!important;padding:6px 4px!important}.appHeader{padding-left:16px!important;padding-right:16px!important}main{padding-left:14px!important;padding-right:14px!important}}
+@media(prefers-reduced-motion:no-preference){.panel,.topic,.ideaCard,.featureCard,.primary,.secondary{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}}
+@media(prefers-reduced-transparency:reduce){#bottomNav,.bottomNav{background:#172231!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
 </body></html>
