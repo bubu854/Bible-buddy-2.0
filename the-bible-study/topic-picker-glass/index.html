@@ -666,18 +666,6 @@ renderTopics();renderDashboard();setLanguage(lang);
 <script>
 (function(){
  const $id=id=>document.getElementById(id);
- const plans=[
-  {id:"7day",title:"7 Days with Jesus",fo:"7 dagar við Jesusi",desc:"A short plan to get to know Jesus through the Gospels.",foDesc:"Ein stuttur lestrarætlanur um Jesus í evangeliunum.",days:["Mark 1","Mark 2","Mark 4","Luke 5","Luke 8","John 10","John 15"]},
-  {id:"prayer",title:"Growing in Prayer",fo:"At vaksa í bøn",desc:"Learn from Bible passages about talking with God.",foDesc:"Lær av bíbliuørindum um at tosa við Gud.",days:["Matthew 6","Psalm 23","Psalm 46","Luke 11","Philippians 4","1 Thessalonians 5","James 5"]},
-  {id:"30day",title:"30-Day Bible Foundations",fo:"30 dagar við grundarlagnum í Bíbliuni",desc:"Build a steady habit with key passages from across the Bible.",foDesc:"Bygg ein góðan vana við týðandi ørindum úr Bíbliuni.",days:["Genesis 1","Genesis 3","Exodus 3","Psalm 1","Psalm 51","Isaiah 53","Matthew 5","Matthew 6","Matthew 7","Mark 1","Luke 15","John 1","John 3","John 10","John 15","Acts 2","Romans 5","Romans 8","Romans 12","1 Corinthians 13","Galatians 5","Ephesians 2","Ephesians 6","Philippians 2","Philippians 4","Colossians 3","Hebrews 11","James 1","1 Peter 5","Revelation 21"]}
- ];
- function readDone(id){try{return JSON.parse(localStorage.getItem("studyPlan:"+id)||"[]")}catch(_){return []}}
- function renderPlans(){
-  const host=$id("studyPlansList");if(!host)return;
-  host.innerHTML=plans.map(p=>{const done=readDone(p.id),pct=Math.round(done.length/p.days.length*100),title=lang==="fo"?p.fo:p.title,desc=lang==="fo"?p.foDesc:p.desc;
-   return '<article class="planCard"><div class="planTop"><div><h3>'+title+'</h3><div class="planMeta">'+p.days.length+' '+(lang==="fo"?"lestrar":"readings")+' · '+pct+'%</div></div><span class="pill">'+(pct===100?"✓ "+(lang==="fo"?"Liðugt":"Completed"):(lang==="fo"?"Lestrarætlanur":"Reading plan"))+'</span></div><p>'+desc+'</p><div class="planTrack"><span style="width:'+pct+'%"></span></div><div class="planDays">'+p.days.map((d,i)=>'<button class="planDay '+(done.includes(i)?"done":"")+'" data-plan="'+p.id+'" data-day="'+i+'" type="button" aria-pressed="'+done.includes(i)+'"><b>'+(done.includes(i)?"✓":i+1)+'</b><br>'+d+'</button>').join("")+'</div><p class="note">'+(lang==="fo"?"Trýst á ein dag, tá tú hevur lisið hann.":"Tap a day when you have finished reading it.")+'</p></article>'
-  }).join("");
- }
  function applyTheme(theme){
   document.body.classList.remove("theme-dark","theme-sand","theme-forest");
   if(theme!=="light")document.body.classList.add("theme-"+theme);
@@ -693,21 +681,7 @@ renderTopics();renderDashboard();setLanguage(lang);
   const note=document.createElement("p");note.className="note";note.textContent=lang==="fo"?"Sniðið verður goymt á hesum tólinum.":"Your theme choice is saved on this device.";page.appendChild(note);
   applyTheme(localStorage.getItem("bibleStudyTheme")||"light");
  }
- function buildPlans(){
-  const page=document.createElement("section");page.id="studyPlansPage";page.className="extraPage";
-  page.innerHTML='<div class="section-title">'+(lang==="fo"?"LESIÆTLANIR":"STUDY PLANS")+'</div><h2>'+(lang==="fo"?"Les Bíbliuna stig fyri stig":"Build a steady reading habit")+'</h2><p class="sub">'+(lang==="fo"?"Vel eina ætlan og merk dagarnar, tá tú hevur lisið.":"Choose a plan and tick off each reading as you go. Your progress is saved on this device.")+'</p><div id="studyPlansList"></div>';
-  $id("settingsPage").parentNode.insertBefore(page,$id("settingsPage"));
-  renderPlans();
- }
- function addNav(){
-  const nav=$id("bottomNav");if(!nav||nav.querySelector('[data-page="studyPlansPage"]'))return;
-  const b=document.createElement("button");b.className="navBtn";b.type="button";b.dataset.page="studyPlansPage";b.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11M9 8h6M9 11h6"/></svg><span>'+(lang==="fo"?"Lesiætlanir":"Plans")+'</span>';nav.appendChild(b);
-  nav.style.gridTemplateColumns="repeat(4,minmax(0,1fr))";
- }
- document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-theme-choice]");if(t){applyTheme(t.dataset.themeChoice);return}
-  const d=e.target.closest("[data-plan][data-day]");if(d){const id=d.dataset.plan,n=Number(d.dataset.day),done=readDone(id),i=done.indexOf(n);if(i>=0)done.splice(i,1);else done.push(n);localStorage.setItem("studyPlan:"+id,JSON.stringify(done));renderPlans();return}
- });
+ document.addEventListener("click",e=>{const t=e.target.closest("[data-theme-choice]");if(t)applyTheme(t.dataset.themeChoice)});
  const observer=new MutationObserver(()=>{
   const result=$id("topicScore")?.querySelector(".topicScoreResult");
   if(!result||result.dataset.completedScreen)return;
@@ -715,15 +689,13 @@ renderTopics();renderDashboard();setLanguage(lang);
   const score=result.querySelector(".scoreNumber")?.textContent||"";
   const title=$id("studyTitle")?.textContent||"";
   const fo=lang==="fo";
-  $id("topicScore").innerHTML='<div class="completedHero"><div class="completedMark">✓</div><div class="eyebrow" style="color:#e4c77f;margin-top:14px">'+(fo?"BÍBLIULESTUR LIDNUR":"STUDY COMPLETED")+'</div><h2>'+(fo?"Gott arbeiði!":"Well done!")+'</h2><p>'+(fo?"Tú hevur gjøgnumført":"You completed")+' <b>'+title+'</b>.</p><div style="font-size:34px;font-weight:850">'+score+'</div><p>'+(fo?"Títt svar er partur av tínum læringartilgongd.":"Your reflection is part of your learning journey.")+'</p><div class="completeActions"><button class="primary" type="button" id="completedPlans">'+(fo?"Sí lesiætlanir":"Explore study plans")+'</button><button class="secondary" type="button" id="completedHome">'+(fo?"Aftur til evnini":"Back to topics")+'</button></div></div>';
-  $id("completedPlans").onclick=()=>showPage("studyPlansPage");$id("completedHome").onclick=()=>showPage("home");
+  $id("topicScore").innerHTML='<div class="completedHero"><div class="completedMark">✓</div><div class="eyebrow" style="color:#e4c77f;margin-top:14px">'+(fo?"BÍBLIULESTUR LIDNUR":"STUDY COMPLETED")+'</div><h2>'+(fo?"Gott arbeiði!":"Well done!")+'</h2><p>'+(fo?"Tú hevur gjøgnumført":"You completed")+' <b>'+title+'</b>.</p><div style="font-size:34px;font-weight:850">'+score+'</div><p>'+(fo?"Títt svar er partur av tínum læringartilgongd.":"Your reflection is part of your learning journey.")+'</p><div class="completeActions"><button class="primary" type="button" id="completedHome">'+(fo?"Aftur til evnini":"Back to topics")+'</button></div></div>';
+  $id("completedHome").onclick=()=>showPage("home");
  });
  const target=$id("topicScore");if(target)observer.observe(target,{childList:true,subtree:true});
  const oldSetLanguage=window.setLanguage;
- if(typeof oldSetLanguage==="function")window.setLanguage=function(next){oldSetLanguage(next);const label=$id("navPlansLabel");const planNav=$id("bottomNav")?.querySelector('[data-page="studyPlansPage"] span');if(planNav)planNav.textContent=lang==="fo"?"Lesiætlanir":"Plans";const title=$id("themeSettings")?.querySelector("h3");if(title)title.textContent=lang==="fo"?"Útsjónd":"Appearance";renderPlans();};
- const oldShowPage=window.showPage;
- if(typeof oldShowPage==="function")window.showPage=function(id){oldShowPage(id);if(id==="studyPlansPage")renderPlans();};
- buildSettings();buildPlans();addNav();
+ if(typeof oldSetLanguage==="function")window.setLanguage=function(next){oldSetLanguage(next);const title=$id("themeSettings")?.querySelector("h3");if(title)title.textContent=lang==="fo"?"Útsjónd":"Appearance";};
+ buildSettings();
 })();
 </script>
 
