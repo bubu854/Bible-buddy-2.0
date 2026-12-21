@@ -310,7 +310,23 @@ textarea,.ideaDetail input,.ideaDetail textarea,select{background:#101923!import
 .theme-forest{background:#eaf1e9!important}.theme-forest .hero{background:#dce9dc!important}.theme-forest .topic,.theme-forest .panel,.theme-forest .ideaCard{background:#fafff9!important;border-color:#d3e2d3!important}
 .themeChoice{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin:8px 0;border:1px solid #e4e9e4;border-radius:12px;background:#fff;color:#263b30;text-align:left;font:650 14px -apple-system,BlinkMacSystemFont,sans-serif}.themeChoice[aria-pressed=true]{border:2px solid #47775a;background:#f3f8f3}.themeSwatch{width:34px;height:34px;border-radius:10px;flex:none;border:1px solid #ddd}.planCard{background:#fff;border:1px solid #e8ece8;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #1f342908}.planTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.planCard h3{margin:0;color:#244b3b;font-size:18px}.planMeta{font-size:12px;color:#7c887f;margin:5px 0 12px}.planTrack{height:7px;background:#edf1ed;border-radius:9px;overflow:hidden}.planTrack span{height:100%;display:block;background:#5f8c69;border-radius:9px}.planDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}.planDay{padding:8px 2px;border:1px solid #e2e9e2;border-radius:8px;background:#f8faf8;color:#526456;font-size:11px;text-align:center}.planDay.done{background:#e8f2e8;border-color:#8eae91;color:#315d3b}.completedHero{background:linear-gradient(140deg,#244b3b,#183528);color:#fff;border-radius:18px;padding:25px;margin:15px 0}.completedHero h2{color:#fff;margin:8px 0}.completedHero p{color:#e2eee4}.completedMark{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e4c77f;color:#244b3b;font-size:30px;font-weight:900}.completeActions{display:grid;gap:9px;margin-top:16px}
 </style>
-</head>
+<style>
+.bibleControls label{display:block;font-weight:750;color:#244b3b;margin:12px 0 6px}
+.bibleChapterRow{display:grid;grid-template-columns:1fr 76px 1fr;gap:8px;align-items:center}
+.bibleChapterRow .secondary{margin:0;padding:11px 7px;font-size:12px}
+#bibleChapter{text-align:center;padding:11px 5px}
+.bibleTools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.bibleTools button{margin:0}
+.bibleText{display:grid;gap:9px}
+.bibleVerse{display:grid;grid-template-columns:35px 1fr;gap:10px;align-items:start;padding:13px 12px;background:#fff;border:1px solid #e8ece8;border-radius:12px;color:#263b30;line-height:1.75}
+.bibleVerse.highlighted{background:#fff1a8;border-color:#e7c84d;color:#263321}
+.bibleVerseNum{font-weight:850;color:#72907b;font-size:12px;padding-top:3px}
+.bibleVerse p{margin:0;color:inherit;font-size:16px}
+.bibleVerse .verseHighlightBtn{grid-column:2;justify-self:start;border:1px solid #dce8dd;background:#f4f8f4;color:#386b4d;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:750}
+.bibleVerse.highlighted .verseHighlightBtn{background:#f8dc63;border-color:#d6b73d;color:#4d3c00}
+.studyPassageBtn{display:inline-block;border:1px solid #dce8dd;background:#f4f8f4;color:#315f45;border-radius:9px;padding:8px 11px;margin:4px 5px 4px 0;font:700 13px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
+@media(max-width:390px){.bibleTools{grid-template-columns:1fr}.bibleChapterRow{grid-template-columns:1fr 58px 1fr}}
+</style></head>
 <body>
 <header class="appHeader"><div class="top"><div class="brand"><div class="mark">✳</div><div>THE BIBLE STUDY<small>GO DEEPER IN THE WORD</small></div></div><div class="topActions"><small id="topTag">Read · Reflect · Grow</small><button id="langFlag" class="langFlag" type="button" aria-label="Switch language">🇫🇴</button></div></div><section class="hero"><div class="eyebrow" id="eyebrow">A SPACE TO GROW IN SCRIPTURE</div><h1><span id="headlineA">Choose a topic.</span><br><em id="headlineB">Grow in faith.</em></h1><p id="heroIntro">Explore Bible passages, think deeply about what they mean, and discover how to live out God’s Word.</p></section></header>
 <main>
@@ -338,6 +354,17 @@ textarea,.ideaDetail input,.ideaDetail textarea,select{background:#101923!import
 <div class="section-title" id="applyTitle">Bring it into your life</div><div class="panel"><p id="application"></p><label for="reflection" class="gold"><strong id="thoughtsLabel">Your thoughts</strong></label><textarea id="reflection" placeholder="Write what you are learning…"></textarea><button class="secondary" id="save">Save my reflection on this device</button><p id="saved" class="note"></p></div><div class="section-title" id="learnTitle">What did I learn?</div><div class="panel"><textarea id="learnInput" placeholder="Í dag lærdi eg… / Today I learned…"></textarea><button class="secondary" id="saveLearn">Goym / Save</button><p id="learnSaved" class="note"></p></div><div class="section-title" id="quizHeading">Bible quiz</div><div class="panel"><p id="quizQuestion"></p><div id="quizOptions"></div><p id="quizResult" class="note"></p><button class="secondary" id="quizNext">Næsti spurningur / Next question</button></div>
 <div class="panel"><strong id="rememberTitle">Remember</strong><p class="sub" id="rememberText">You do not have to understand everything straight away. Ask questions, read the passage again, and keep following Jesus one step at a time.</p></div>
 </section>
+<section id="biblePage" class="extraPage">
+<div class="hero"><div class="eyebrow">SCRIPTURE READER</div><h2>Read the Bible.</h2><p>Open any book and chapter right here in The Bible Study. Your highlights stay saved on this device.</p></div>
+<div class="panel bibleControls">
+<label for="bibleBook">Book</label><select id="bibleBook" class="search"></select>
+<label for="bibleChapter">Chapter</label><div class="bibleChapterRow"><button class="secondary" id="biblePrev" type="button">← Previous</button><input id="bibleChapter" class="search" type="number" min="1" value="1" inputmode="numeric"><button class="secondary" id="bibleNext" type="button">Next →</button></div>
+<div class="bibleTools"><button class="primary" id="loadBibleChapter" type="button">Open chapter</button><button class="secondary" id="bibleHighlightMode" type="button" aria-pressed="false">✦ Turn highlighter on</button></div>
+<p class="note" id="bibleStatus">Choose a book and chapter to begin. Translation: Berean Standard Bible (BSB).</p>
+</div>
+<div id="bibleChapterTitle" class="section-title"></div><div id="bibleText" class="bibleText" aria-live="polite"><div class="panel">Your Bible chapter will appear here.</div></div>
+<p class="note">Bible text is loaded chapter by chapter when you are online. Highlights are stored privately in this browser on this device.</p>
+</section>
 <section id="ideasPage" class="extraPage"><div class="hero"><div class="eyebrow" id="ideasEyebrow">MAKE YOUR STUDY PERSONAL</div><h2 id="ideasHeading">Study tools & ideas</h2><p id="ideasIntro">Use these tools while you explore a Bible topic.</p></div><div id="ideasCards"></div><div class="section-title" id="struggleHeading">When I’m struggling</div><div id="struggleCards"></div></section>
 <section id="ideaDetail" class="ideaDetail">
 <button class="back" id="ideaBack" type="button">← Back to ideas</button>
@@ -346,7 +373,7 @@ textarea,.ideaDetail input,.ideaDetail textarea,select{background:#101923!import
 </section>
 <section id="settingsPage" class="extraPage"><div class="section-title" id="settingsTitle">Settings</div><div class="panel"><div class="settingRow"><span id="languageLabel">Language</span><button id="settingsLang" class="secondary" type="button">Switch language · 🇫🇴</button></div><p id="languageHint">You can also tap the flag in the top corner.</p></div></section><div class="bottom">Made to help you spend time in God's Word.</div>
 </main>
-<nav class="bottomNav" id="bottomNav" aria-label="Main navigation"><button class="navBtn active" type="button" data-page="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span id="navTopics">Topics</span></button><button class="navBtn" type="button" data-page="ideasPage"><svg viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg><span id="navIdeas">Ideas</span></button><button class="navBtn" type="button" data-page="settingsPage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13a7 7 0 0 0 0-2l2-1-2-4-2 1a7 7 0 0 0-2-1l-.3-2h-5L9 6 7 7 5 6l-2 4 2 1v2l-2 1 2 4 2-1 2 1 1 2h5l1-2 2-1 2 1 2-4z"/></svg><span id="navSettings">Settings</span></button></nav>
+<nav class="bottomNav" id="bottomNav" aria-label="Main navigation"><button class="navBtn active" type="button" data-page="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span id="navTopics">Topics</span></button><button class="navBtn" type="button" data-page="biblePage"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M8 7v7m-3.5 3H20"/></svg><span>Bible</span></button><button class="navBtn" type="button" data-page="ideasPage"><svg viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg><span id="navIdeas">Ideas</span></button><button class="navBtn" type="button" data-page="settingsPage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13a7 7 0 0 0 0-2l2-1-2-4-2 1a7 7 0 0 0-2-1l-.3-2h-5L9 6 7 7 5 6l-2 4 2 1v2l-2 1 2 4 2-1 2 1 1 2h5l1-2 2-1 2 1 2-4z"/></svg><span id="navSettings">Settings</span></button></nav>
 <script>const studies=[
 {title:"The Power of Forgiveness",emoji:"heart",tag:"Relationships",intro:"Jesus teaches us to forgive others because God has shown us mercy. This study looks at what forgiveness means—and what it does not mean.",time:"15 minutes",passages:["Matthew 18:21–35 (15 verses)","Ephesians 4:25–32 (8 verses)","Colossians 3:12–19 (8 verses)"],questions:[["Why did Peter ask Jesus how many times he should forgive?","Peter wanted to know where the limit was. Jesus showed that forgiveness should not be treated like keeping a score."],["What does Jesus teach through the story of the unforgiving servant?","The servant was shown great mercy but refused to show mercy to someone else. Jesus teaches us to remember the mercy God gives us."],["Does forgiving someone mean pretending that what they did was okay?","No. Forgiveness does not mean calling wrong things right, and it does not mean you must trust someone immediately or stay in an unsafe situation. You can forgive while still asking a trusted adult for help and keeping healthy boundaries."],["Why can forgiveness be difficult?","It can hurt when someone has treated us badly. We can ask God to help us take the next step, even when our feelings take time to change."],["How can you show forgiveness while still being wise?","You might choose not to get revenge, speak honestly and kindly, and get help from a trusted adult if someone keeps hurting you."]],lesson:"Jesus wants His followers to show mercy because we have received mercy from God. Forgiveness is not saying that hurt does not matter. It is choosing not to live for revenge and asking God to help us respond in His way.",application:"Think of one situation where you need help responding with forgiveness. What is one safe, wise step you can take? You can pray honestly about how you feel."},
 {title:"Following Jesus",emoji:"cross",tag:"Faith",intro:"What does it actually mean to follow Jesus every day? Explore what Jesus says about trust, obedience, and putting Him first.",time:"15 minutes",passages:["Luke 9:18–27 (10 verses)","John 8:31–38 (8 verses)","John 14:15–24 (10 verses)"],questions:[["What does Jesus mean when He says to deny yourself and take up your cross?","He means choosing to follow Him even when it is not the easiest choice. It is about putting His way before selfish choices."],["Can you follow Jesus and still make mistakes?","Yes. Christians are still learning. When you make a mistake, be honest with God, ask forgiveness, and keep growing."],["What are some everyday ways to follow Jesus?","Show love, tell the truth, forgive, pray, read the Bible, and treat people with kindness—even when nobody is watching."],["Why does Jesus connect love with obeying Him?","Obedience is one way we show that we love and trust Him. It is not about pretending to be perfect."],["What is one thing you could change this week to follow Jesus more closely?","Choose one real action, such as including someone, being honest, or making time to pray."]],lesson:"Following Jesus is a daily relationship, not just saying that you are a Christian. We learn His words and try to live them out, relying on His help.",application:"Choose one teaching of Jesus from these passages and think of one way to practise it tomorrow."},
@@ -873,4 +900,65 @@ body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);b
  document.body.classList.toggle("reduce-motion",localStorage.getItem("bibleStudyReducedMotion")==="true");
 })();
 </script>
-</body></html>
+<script>
+(function(){
+ const API="https://bible.helloao.org/api/BSB/";
+ const bookNames=Object.keys(bibleBookIds);
+ let bibleBooks=[],highlightMode=false,currentBibleBook="GEN",currentBibleChapter=1;
+ const $b=id=>document.getElementById(id);
+ function safeBible(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+ function highlightKey(book,chapter,verse){return "bibleHighlight:BSB:"+book+":"+chapter+":"+verse}
+ function isHighlighted(book,chapter,verse){return localStorage.getItem(highlightKey(book,chapter,verse))==="true"}
+ function setHighlight(book,chapter,verse,on){if(on)localStorage.setItem(highlightKey(book,chapter,verse),"true");else localStorage.removeItem(highlightKey(book,chapter,verse))}
+ function renderBibleVerses(rows,focusVerse){
+  const out=$b("bibleText");out.innerHTML=rows.map(v=>{const on=isHighlighted(currentBibleBook,currentBibleChapter,v.number);return '<article class="bibleVerse '+(on?'highlighted':'')+'" id="bibleVerse'+v.number+'"><span class="bibleVerseNum">'+v.number+'</span><p>'+safeBible(v.text)+'</p><button type="button" class="verseHighlightBtn" data-highlight-verse="'+v.number+'">'+(on?"✓ Highlighted":"✦ Highlight")+'</button></article>'}).join("");
+  out.querySelectorAll("[data-highlight-verse]").forEach(btn=>btn.addEventListener("click",()=>{const n=Number(btn.dataset.highlightVerse),on=!isHighlighted(currentBibleBook,currentBibleChapter,n);setHighlight(currentBibleBook,currentBibleChapter,n,on);btn.closest(".bibleVerse").classList.toggle("highlighted",on);btn.textContent=on?"✓ Highlighted":"✦ Highlight"}));
+  if(focusVerse){setTimeout(()=>{$b("bibleVerse"+focusVerse)?.scrollIntoView({behavior:"smooth",block:"center"});},100)}
+ }
+ async function loadBibleChapter(book,chapter,focusVerse){
+  const status=$b("bibleStatus"),out=$b("bibleText");
+  currentBibleBook=book;currentBibleChapter=chapter;
+  $b("bibleBook").value=book;$b("bibleChapter").value=chapter;
+  status.textContent="Loading chapter…";out.innerHTML='<div class="panel">Loading Scripture…</div>';
+  try{
+   const response=await fetch(API+book+"/"+chapter+".simple.json");
+   if(!response.ok)throw new Error("Chapter unavailable");
+   const data=await response.json(),rows=(data.chapter?.content||[]).filter(x=>x.type==="verse"&&x.text);
+   if(!rows.length)throw new Error("No verses found");
+   const bookName=data.book?.name||bibleBooks.find(x=>x.id===book)?.name||book;
+   $b("bibleChapterTitle").textContent=bookName+" "+chapter;
+   status.textContent=rows.length+" verses · Berean Standard Bible (BSB)";
+   renderBibleVerses(rows,focusVerse);
+  }catch(e){out.innerHTML='<div class="panel">This chapter could not be loaded. Check your internet connection and try again.</div>';status.textContent="Could not load chapter."}
+ }
+ async function initBible(){
+  const select=$b("bibleBook");
+  select.innerHTML=bookNames.map(n=>'<option value="'+bibleBookIds[n]+'">'+n.replace(/\b\w/g,x=>x.toUpperCase())+'</option>').join("");
+  try{const r=await fetch(API+"books.json");if(r.ok){const d=await r.json();bibleBooks=d.books||d; if(Array.isArray(bibleBooks)&&bibleBooks.length){select.innerHTML=bibleBooks.map(b=>'<option value="'+safeBible(b.id||b.bookId)+'">'+safeBible(b.name)+'</option>').join("")}}}catch(_){}
+  select.value="GEN";
+  $b("loadBibleChapter").addEventListener("click",()=>loadBibleChapter(select.value,Math.max(1,Number($b("bibleChapter").value)||1)));
+  $b("biblePrev").addEventListener("click",()=>loadBibleChapter(select.value,Math.max(1,(Number($b("bibleChapter").value)||1)-1)));
+  $b("bibleNext").addEventListener("click",()=>loadBibleChapter(select.value,(Number($b("bibleChapter").value)||1)+1));
+  select.addEventListener("change",()=>{$b("bibleChapter").value=1;loadBibleChapter(select.value,1)});
+  $b("bibleHighlightMode").addEventListener("click",()=>{highlightMode=!highlightMode;$b("bibleHighlightMode").setAttribute("aria-pressed",String(highlightMode));$b("bibleHighlightMode").textContent=highlightMode?"✓ Highlighter is on":"✦ Turn highlighter on";$b("bibleStatus").textContent=highlightMode?"Tap Highlight under any verse to save it.":"Tap a verse's Highlight button to mark it."});
+  loadBibleChapter("GEN",1);
+ }
+ window.openBibleReader=function(book,chapter,verse){
+  showPage("biblePage");loadBibleChapter(book,Number(chapter)||1,verse);
+ };
+ const oldOpenStudy=window.openStudy;
+ if(typeof oldOpenStudy==="function")window.openStudy=function(s){
+  oldOpenStudy(s);
+  const holder=$("passages");
+  if(holder){holder.innerHTML=(s.passages||[]).map(p=>{
+   const m=p.match(/^(.+?)\s+(\d+):(\d+)[–-](\d+)/);
+   if(!m)return '<span>'+safeBible(p)+'</span>';
+   const bookKey=m[1].toLowerCase(),id=bibleBookIds[bookKey];
+   if(!id)return '<span>'+safeBible(p)+'</span>';
+   return '<button type="button" class="studyPassageBtn" data-study-bible="'+id+'" data-chapter="'+m[2]+'" data-verse="'+m[3]+'">'+safeBible(p.replace(/\s*\([^)]*\)$/,""))+' · Read in app</button>';
+  }).join("")}
+ };
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-study-bible]");if(b){e.preventDefault();window.openBibleReader(b.dataset.studyBible,b.dataset.chapter,Number(b.dataset.verse));}});
+ initBible();
+})();
+</script></body></html>
