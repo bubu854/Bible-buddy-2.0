@@ -949,4 +949,24 @@ body.theme-dark .dailyVerse{background:linear-gradient(135deg,#202b23,#18221c);b
  },true);
  initBible();
 })();
-</script></body></html>
+</script>
+<style id="removeStudyPlans">
+.planCard,[data-page="plans"],#plansPage,#studyPlansPage,.studyPlansPage{display:none!important}
+</style>
+<script id="removeStudyPlansGuard">
+(function(){
+  function removeOldPlans(){
+    document.querySelectorAll('.planCard,[data-page="plans"],#plansPage,#studyPlansPage,.studyPlansPage').forEach(el=>el.remove());
+    document.querySelectorAll('button,a,[role="button"],h1,h2,h3,h4,p,span').forEach(el=>{
+      if(el.children.length===0 && /^(study plans|explore study plans)$/i.test((el.textContent||'').trim())){
+        const parent=el.closest('button,a,[role="button"],.navBtn,.featureCard,.ideaCard')||el;
+        parent.remove();
+      }
+    });
+  }
+  removeOldPlans();
+  new MutationObserver(removeOldPlans).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+</body></html>
